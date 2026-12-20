@@ -17,7 +17,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install requests beautifulsoup4
+      - run: pip install requests beautifulsoup4 pypdf
       - run: python scripts/ons.py
       - run: python scripts/calificaciones.py
       - run: python scripts/avisos.py
