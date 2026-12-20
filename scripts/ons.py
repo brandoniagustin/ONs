@@ -45,6 +45,7 @@ def guardar(nombre, obj):
 
 
 def main():
+    os.makedirs(DATA, exist_ok=True)
     j = bajar()
     on = j["on"]
     rows = [{k: r.get(k) for k in CAMPOS} for r in on["rows"]]
