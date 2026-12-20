@@ -431,7 +431,10 @@ function chipsAgr(){
   $("ch-agr").querySelectorAll("button[data-a]").forEach(b => b.onclick = () => { AGR = b.dataset.a; chipsAgr(); curva(); });
   $("ch-agr").querySelectorAll("button[data-g]").forEach(b => b.onclick = () => { const g=b.dataset.g; CALOFF.has(g)?CALOFF.delete(g):CALOFF.add(g); chipsAgr(); curva(); });
 }
-const calTxt = r => !r.cal ? "Sin calificación" : r.cal.nota + " · " + [r.cal.fix?"FIX "+r.cal.fix.txt:"", r.cal.moodys?"Moody's "+r.cal.moodys.txt:""].filter(Boolean).join(" · ");
+// texto de las fuentes de una calificación: FIX, Moody's (con la fecha si es la foto del listado) y aviso de colocación
+const calFuentes = (c, b=x=>x) => [c.fix ? "FIX "+b(c.fix.txt) : "", c.moodys ? "Moody's "+b(c.moodys.txt)+(c.moodys.foto ? " (listado al "+ddmm(c.moodys.foto)+")" : "") : "",
+  c.aviso ? "aviso de colocación del "+ddmm(c.aviso.fecha)+": "+b(c.aviso.txt) : ""].filter(Boolean).join(" · ");
+const calTxt = r => !r.cal ? "Sin calificación" : r.cal.nota + " · " + calFuentes(r.cal);
 function chipsSec(sectores){
   $("ch-sec").innerHTML = ['<button class="chip on" data-s="">Todos</button>'].concat(sectores.map(s=>`<button class="chip" data-s="${esc(s)}">${esc(s)}</button>`)).join("")
     + (SEG==="hd" ? '<span class="sep"></span><span class="leyenda"><i style="background:'+COL.ARG+'"></i>Ley argentina <i style="background:'+COL.NY+'"></i>Ley NY</span>' : "");
@@ -488,7 +491,7 @@ function curvaEmisor(){
     g += `<circle data-p="${i}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="${col}" stroke="var(--bg)" stroke-width="1.5"/>`;
     for(const yy of [y-11, y+20]) if(!choca(x,yy)){ puestas.push([x,yy]); g += `<text x="${x.toFixed(1)}" y="${yy.toFixed(1)}" text-anchor="middle" class="et">${esc(r.tk)}</text>`; break; } });
   svg.innerHTML = g;
-  $("n-curva").textContent = `${P.length} ONs de ${titulo(EMI)}: ${resumen.join(", ")}. Cada línea es la curva ajustada de las ONs de una misma ${SEG==="hd"?"legislación":"clase"}, desde la más corta hasta la más larga.` + (R.length?" Rombos: bonos soberanos de referencia.":"") + (D.cal ? " Calificación: " + (cE ? [cE.fix?"FIX "+cE.fix.txt:"", cE.moodys?"Moody's "+cE.moodys.txt:""].filter(Boolean).join(" · ") : "sin calificación en FIX ni Moody's Local") + "." : "");
+  $("n-curva").textContent = `${P.length} ONs de ${titulo(EMI)}: ${resumen.join(", ")}. Cada línea es la curva ajustada de las ONs de una misma ${SEG==="hd"?"legislación":"clase"}, desde la más corta hasta la más larga.` + (R.length?" Rombos: bonos soberanos de referencia.":"") + (D.cal ? " Calificación: " + (cE ? calFuentes(cE) : "sin calificación en FIX, Moody's Local ni en sus avisos de colocación") + "." : "");
   const mostrar = (e, html) => { const b=svg.parentElement.getBoundingClientRect(); tip.innerHTML=html; tip.style.display="block";
     let x=e.clientX-b.left+14, y=e.clientY-b.top+14; if(x+tip.offsetWidth>b.width) x-=tip.offsetWidth+28; tip.style.left=x+"px"; tip.style.top=y+"px"; };
   svg.onmousemove = e => { const t=e.target;
@@ -554,7 +557,7 @@ function curva(){
   etq.sort((a,b)=>a[1]-b[1]).forEach((e,i,A) => { if(i && e[1]-A[i-1][1] < 15) e[1] = A[i-1][1] + 15;
     g += `<text x="${Math.min(e[0], W-pr-70).toFixed(1)}" y="${e[1].toFixed(1)}" class="et2" fill="${CALCOL[e[2]]}" stroke="var(--panel)" stroke-width="3" paint-order="stroke">${e[2]}</text>`; });
   svg.innerHTML = g;
-  $("n-curva").textContent = `${P.length} ONs` + (fuera?` · ${fuera} con TIR extrema quedan fuera de la escala`:"") + ". El tamaño de cada punto es el volumen del día; " + (porCal ? "cada línea es la curva ajustada de un grupo de calificación (con 4 ONs o más). Calificación del emisor, la más baja entre FIX SCR y Moody's Local." : "la línea punteada es la tendencia." + (SEG==="dl"?" Violeta: cupón cero; dorado: tasa fija.":""));
+  $("n-curva").textContent = `${P.length} ONs` + (fuera?` · ${fuera} con TIR extrema quedan fuera de la escala`:"") + ". El tamaño de cada punto es el volumen del día; " + (porCal ? "cada línea es la curva ajustada de un grupo de calificación (con 4 ONs o más). Calificación del emisor, la más baja entre FIX SCR y Moody's Local; si no tiene, la de su último aviso de colocación." : "la línea punteada es la tendencia." + (SEG==="dl"?" Violeta: cupón cero; dorado: tasa fija.":""));
   const mostrar = (e, html) => { const b=svg.parentElement.getBoundingClientRect(); tip.innerHTML=html; tip.style.display="block";
     let x=e.clientX-b.left+14, y=e.clientY-b.top+14; if(x+tip.offsetWidth>b.width) x-=tip.offsetWidth+28; tip.style.left=x+"px"; tip.style.top=y+"px"; };
   svg.onmousemove = e => { const t=e.target;
@@ -758,7 +761,7 @@ function ficha(tk){
     <button class="cerrar" aria-label="Cerrar" id="f-cerrar">✕</button>
     <div class="f-tit"><span class="f-tk">${esc(r.tk)}</span><span>${esc(titulo(r.em))} · ${esc(r.de||"")}</span></div>
     <div class="f-sub">${esc(r.sec||"")} · Ley ${r.ley==="NY"?"Nueva York":"argentina"} · ${moneda} · ISIN ${esc(r.isin||"—")}</div>
-    ${D.cal ? `<div class="f-cal">${r.cal ? `<span class="calif" style="--c:${CALCOL[r.calg]}">${esc(r.cal.nota)}</span> Calificación del emisor: ${[r.cal.fix?`FIX SCR <b>${esc(r.cal.fix.txt)}</b>${r.cal.fix.persp&&r.cal.fix.persp!=="N.C"?" ("+esc(r.cal.fix.persp.replace(/^Perspectiva /,"perspectiva ").toLowerCase())+")":""}`:"", r.cal.moodys?`Moody's Local <b>${esc(r.cal.moodys.txt)}</b>`:""].filter(Boolean).join(" · ")}` : "Sin calificación del emisor en FIX SCR ni en Moody's Local."}</div>` : ""}
+    ${D.cal ? `<div class="f-cal">${r.cal ? `<span class="calif" style="--c:${CALCOL[r.calg]}">${esc(r.cal.nota)}</span> Calificación: ${[r.cal.fix?`FIX SCR <b>${esc(r.cal.fix.txt)}</b>${r.cal.fix.persp&&r.cal.fix.persp!=="N.C"?" ("+esc(r.cal.fix.persp.replace(/^Perspectiva /,"perspectiva ").toLowerCase())+")":""}`:"", r.cal.moodys?`Moody's Local <b>${esc(r.cal.moodys.txt)}</b>${r.cal.moodys.foto?" (listado al "+ddmm(r.cal.moodys.foto)+")":""}`:"", r.cal.aviso?`<b>${esc(r.cal.aviso.txt)}</b> según su aviso de colocación del ${ddmmaa(r.cal.aviso.fecha)}`:""].filter(Boolean).join(" · ")}` : "Sin calificación en FIX SCR, Moody's Local ni en sus avisos de colocación."}</div>` : ""}
     <div class="f-kpis">
       ${dato("Precio", precioTxt(r))}${dato("TIR", pct(r.ytm))}${dato("Duration", nf(r.dm))}${dato("Paridad", pct(r.par,1))}
     </div>
