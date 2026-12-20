@@ -10,8 +10,8 @@ from bs4 import BeautifulSoup
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(RAIZ, "data")
-UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36",
-      "Accept-Language": "es-AR,es;q=0.9"}
+UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36",
+      "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8", "Accept-Language": "es-AR,es;q=0.9,en;q=0.8"}
 
 ESCALA = ["AAA", "AA+", "AA", "AA-", "A+", "A", "A-", "BBB+", "BBB", "BBB-", "BB+", "BB", "BB-", "B+", "B", "B-",
           "CCC+", "CCC", "CCC-", "CC", "C", "RD", "D", "E"]
@@ -110,9 +110,12 @@ def fix():
 def moodys():
     out = []
     for p in range(1, 60):
-        r = requests.get("https://moodyslocal.com/es/ratings?pais=ar&page=" + str(p), headers=UA, timeout=60); r.raise_for_status()
+        r = requests.get("https://moodyslocal.com/es/ratings?pais=ar&page=" + str(p), headers=UA, timeout=60)
+        if r.status_code != 200: raise RuntimeError(f"Moody's respondió {r.status_code} ({len(r.text)} bytes)")
         filas = BeautifulSoup(r.text, "html.parser").select("table tbody tr")
-        if not filas: break
+        if not filas:
+            if p == 1: raise RuntimeError(f"Moody's: la página no trae la tabla ({len(r.text)} bytes, título: {BeautifulSoup(r.text, 'html.parser').title})")
+            break
         for tr in filas:
             tds = tr.find_all("td")
             if len(tds) < 6: continue
@@ -138,7 +141,7 @@ def main():
     if os.path.exists(p):
         with open(p, encoding="utf-8") as f: previo = json.load(f)
 
-    fuentes = {}
+    fuentes, errores = {}, {}
     for clave, fn in (("fix", fix), ("moodys", moodys)):
         try:
             lista = fn()
@@ -150,7 +153,7 @@ def main():
             fuentes[clave] = {"ok": True, "lista": list(peor.values())}
             print(f"{clave}: {len(peor)} entidades")
         except Exception as e:
-            print(f"{clave}: error {e} — se conserva lo anterior")
+            print(f"{clave}: error {e} — se conserva lo anterior"); errores[clave] = str(e)[:300]
             fuentes[clave] = {"ok": False, "previo": {em: v[clave] for em, v in previo.get("emisores", {}).items() if clave in v}}
 
     res = {}
@@ -169,7 +172,8 @@ def main():
         v["grupo"] = grupo(v["nota"])
 
     salida = {"generado": dt.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"), "escala": ESCALA, "emisores": res,
-              "sin": [e for e in emisores if e not in res]}
+              "sin": [e for e in emisores if e not in res], "errores": errores,
+              "entidades": {k: len(v["lista"]) for k, v in fuentes.items() if v["ok"]}}
     with open(p, "w", encoding="utf-8") as f:
         json.dump(salida, f, ensure_ascii=False, separators=(",", ":"))
     print(f"Calificaciones: {len(res)} de {len(emisores)} emisores")
