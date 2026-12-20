@@ -1,0 +1,31 @@
+name: ONs avisos de pago
+# Baja los avisos de pago de ONs publicados en BYMA y sus PDF (BYMA deja bajar uno por minuto)
+on:
+  schedule:
+    - cron: "35 13,16,19 * * 1-5"   # 10:35, 13:35 y 16:35 de Argentina
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: datos-ons
+  cancel-in-progress: false
+jobs:
+  avisos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - run: python scripts/avisos.py
+        env:
+          MAX_PDF: "5"
+      - name: Publicar
+        run: |
+          git config user.name "bot-ons"
+          git config user.email "bot-ons@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet || git commit -m "ONs: avisos de pago $(date -u +%F)"
+          git pull --rebase --autostash || true
+          git push

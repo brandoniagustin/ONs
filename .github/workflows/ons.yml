@@ -6,6 +6,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+concurrency:
+  group: datos-ons
+  cancel-in-progress: false
 jobs:
   ons:
     runs-on: ubuntu-latest
@@ -17,10 +20,14 @@ jobs:
       - run: pip install requests beautifulsoup4
       - run: python scripts/ons.py
       - run: python scripts/calificaciones.py
+      - run: python scripts/avisos.py
+        env:
+          MAX_PDF: "2"
       - name: Publicar
         run: |
           git config user.name "bot-ons"
           git config user.email "bot-ons@users.noreply.github.com"
           git add data
           git diff --cached --quiet || git commit -m "ONs: cierre $(date -u +%F)"
+          git pull --rebase --autostash || true
           git push
