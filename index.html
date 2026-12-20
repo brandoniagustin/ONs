@@ -69,6 +69,13 @@
 </style>
 <style>
   .kpis{grid-template-columns:repeat(5,minmax(0,1fr))}
+  /* calificación crediticia */
+  .calif{display:inline-block;min-width:34px;text-align:center;padding:1px 7px;border-radius:6px;font-size:12px;font-weight:700;color:var(--c);border:1px solid var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
+  .chip.cal i{width:9px;height:9px;border-radius:50%;display:inline-block}
+  .chip.cal small{opacity:.7}
+  .chip.cal.off{opacity:.4;text-decoration:line-through}
+  .f-cal{margin:-4px 0 12px;font-size:12.5px;color:var(--mut);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .f-cal b{color:var(--txt);font-weight:600}
   .grid2b.apilada{grid-template-columns:minmax(0,1fr)}
   /* filtro de duration de la curva */
   .ch-tit{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin-right:4px}
@@ -199,6 +206,7 @@
       <div class="emi"><label for="f-emi">Empresa</label><select id="f-emi"><option value="">Todas las empresas</option></select></div>
       <div class="chips" id="ch-sec"></div>
       <div class="chips" id="ch-dur"></div>
+      <div class="chips" id="ch-agr"></div>
       <div class="graf" id="g-curva"><svg id="svg-curva" viewBox="0 0 1000 360"></svg><div class="tip" id="tip-curva"></div></div>
       <p class="nota" id="n-curva"></p>
     </section>
@@ -230,7 +238,7 @@
 
 <footer>
   Fuente: Tablero de Renta Fija de BYMA (cierre del día): datos de emisión, flujo de fondos, precio, TIR, duration modificada, paridad y volumen de cada ON, con liquidación a 24 hs. Se actualiza cada día hábil después del cierre. La línea de tendencia de la curva es cálculo propio.
-  <div class="aviso-legal">La información es de carácter informativo y no constituye una recomendación de inversión.<br>Informe elaborado por <b>Agustín Brandoni</b>, Contador Público, Magíster en Finanzas e idóneo en mercado de capitales, en base a información pública de BYMA.</div>
+  <div class="aviso-legal">La información es de carácter informativo y no constituye una recomendación de inversión.<br>Informe elaborado por <b>Agustín Brandoni</b>, Contador Público, Magíster en Finanzas e idóneo en mercado de capitales, en base a información pública de BYMA, FIX SCR y Moody's Local Argentina.</div>
 </footer>
 
 <script>
@@ -248,7 +256,7 @@ const titulo = s => String(s||"").toLowerCase().replace(/(^|[\s.(/-])([a-záéí
   .replace(/\b(S\.?a\.?u?\.?|S\.?r\.?l\.?|S\.?l\.?)(?=\s|$|,)/gi, m=>m.toUpperCase()).replace(/\b(De|Del|Y|La|Las|Los|El|En|Para)\b/g, m=>m.toLowerCase())
   .replace(/\b(Ypf|Aes|Ypf|Msu|Cgc|Irsa|Bbva|Hsbc|Icbc|Ssa|Tgs|Tgn|Bst|Cnv)\b/g, m=>m.toUpperCase());
 
-let D = null, SEG = "hd", SEC = "", EMI = "", DUR = "", ORDEN = {k:"volt", dir:-1};
+let D = null, SEG = "hd", SEC = "", EMI = "", DUR = "", AGR = "", CALOFF = new Set(), ORDEN = {k:"volt", dir:-1};
 const SEGS = { hd:["hd"], dl:["dlz","dlf"], ars:["ars"] };
 const NOMBRE = { hd:"ONs en dólares", dl:"ONs dollar linked", ars:"ONs en pesos" };
 const BAJ = {
@@ -268,13 +276,17 @@ async function iniciar(){
   try { D = await fetch("data/ons.json?v="+Date.now(), {cache:"no-store"}).then(r=>r.json()); }
   catch(e){ $("kpis").innerHTML = '<div class="vacio">No se pudo cargar el cierre de las ONs. Probá de nuevo en un rato.</div>'; return; }
   D.espPor = {}; (D.esp||[]).forEach(e => (D.espPor[e.base] ||= []).push(e));
+  // calificaciones de riesgo del emisor (FIX SCR y Moody's Local); si el archivo no está, la página funciona igual
+  try { D.cal = await fetch("data/calificaciones.json?v="+Date.now(), {cache:"no-store"}).then(r=>r.ok?r.json():null); } catch(e){ D.cal = null; }
+  const ESC = (D.cal && D.cal.escala) || [];
+  D.rows.forEach(r => { const c = D.cal && D.cal.emisores[r.em]; r.cal = c || null; r.calg = c ? c.grupo : "Sin calificación"; r.calk = c ? ESC.indexOf(c.nota) : 99; });
   D.rows.forEach(r => r.volt = null);
   D.rows.forEach(r => r.volt = volTotal(r));
   // el precio de BYMA es dirty (incluye el cupón corrido); el clean es el precio menos el interés corrido
   D.rows.forEach(r => { r.pxl = r.px!=null && r.ai!=null ? r.px - r.ai : null; });
   $("hora").textContent = "cierre del " + ddmm(D.fecha);
   document.querySelectorAll("#solapas button").forEach(b => b.onclick = () => {
-    SEG = b.dataset.s; SEC = ""; EMI = ""; document.querySelectorAll("#solapas button").forEach(x => x.classList.toggle("on", x===b));
+    SEG = b.dataset.s; SEC = ""; EMI = ""; CALOFF.clear(); document.querySelectorAll("#solapas button").forEach(x => x.classList.toggle("on", x===b));
     $("f-sec").value = ""; DUR = ""; dibujar();
   });
   ["buscar","f-sec","f-ley","f-mp","f-vol"].forEach(id => $(id).addEventListener("input", tabla));
@@ -294,7 +306,7 @@ function dibujar(){
   $("t-curva").textContent = "Curva de " + NOMBRE[SEG];
   $("t-tabla").textContent = "Todas las " + NOMBRE[SEG];
   $("b-tabla").textContent = BAJ[SEG];
-  emisores(F); kpis(F); chipsSec(sectores); chipsDur(); curva(); masOperadas(F); tabla();
+  emisores(F); kpis(F); chipsSec(sectores); chipsDur(); chipsAgr(); curva(); masOperadas(F); tabla();
 }
 
 // ---------- KPIs
@@ -347,6 +359,18 @@ function ejeX(add, xmax, X, H, W, pr){
   for(let v=0; v<=xmax; v+=pasoX) if(X(v) < W-pr-95) add(`<text x="${X(v)}" y="${H-12}" text-anchor="middle" class="ax">${v}</text>`);
   add(`<text x="${W-pr}" y="${H-12}" text-anchor="end" class="ax">duration (años)</text>`);
 }
+// curvas por calificación crediticia del emisor
+const CALG = ["AAA","AA","A","BBB","BB o menor","Sin calificación"];
+const CALCOL = { "AAA":"#4fd1a5", "AA":"#6fa8ff", "A":"#e9cf98", "BBB":"#f0a35e", "BB o menor":"#f06b6b", "Sin calificación":"#8a94a6" };
+function chipsAgr(){
+  if(!D.cal){ $("ch-agr").innerHTML = ""; return; }
+  const F = filas(), n = g => F.filter(r=>r.calg===g).length;
+  $("ch-agr").innerHTML = '<span class="ch-tit">Curvas</span>' + [["","Una sola"],["cal","Por calificación"]].map(([k,t])=>`<button class="chip${k===AGR?" on":""}" data-a="${k}">${t}</button>`).join("")
+    + (AGR==="cal" ? '<span class="sep"></span>' + CALG.filter(g=>n(g)).map(g=>`<button class="chip cal${CALOFF.has(g)?" off":""}" data-g="${g}" title="Mostrar u ocultar"><i style="background:${CALCOL[g]}"></i>${g} <small>${n(g)}</small></button>`).join("") : "");
+  $("ch-agr").querySelectorAll("button[data-a]").forEach(b => b.onclick = () => { AGR = b.dataset.a; chipsAgr(); curva(); });
+  $("ch-agr").querySelectorAll("button[data-g]").forEach(b => b.onclick = () => { const g=b.dataset.g; CALOFF.has(g)?CALOFF.delete(g):CALOFF.add(g); chipsAgr(); curva(); });
+}
+const calTxt = r => !r.cal ? "Sin calificación" : r.cal.nota + " · " + [r.cal.fix?"FIX "+r.cal.fix.txt:"", r.cal.moodys?"Moody's "+r.cal.moodys.txt:""].filter(Boolean).join(" · ");
 function chipsSec(sectores){
   $("ch-sec").innerHTML = ['<button class="chip on" data-s="">Todos</button>'].concat(sectores.map(s=>`<button class="chip" data-s="${esc(s)}">${esc(s)}</button>`)).join("")
     + (SEG==="hd" ? '<span class="sep"></span><span class="leyenda"><i style="background:'+COL.ARG+'"></i>Ley argentina <i style="background:'+COL.NY+'"></i>Ley NY <i class="rombo"></i>Bonos soberanos</span>' : "");
@@ -365,7 +389,8 @@ function curvaEmisor(){
   const svg=$("svg-curva"), tip=$("tip-curva");
   const P = filas().filter(r => r.em===EMI && r.ytm!=null && r.dm!=null && r.dm>0 && enDur(r)).sort((a,b)=>a.dm-b.dm);
   $("f-emi").classList.add("on");
-  $("t-curva").textContent = "Curva de " + titulo(EMI) + (DUR ? " · " + DURS.find(x=>x[0]===DUR)[1].toLowerCase() : "");
+  const cE = D.cal && D.cal.emisores[EMI];
+  $("t-curva").textContent = "Curva de " + titulo(EMI) + (cE ? " · " + cE.nota : "") + (DUR ? " · " + DURS.find(x=>x[0]===DUR)[1].toLowerCase() : "");
   if(!P.length){ svg.innerHTML=""; $("n-curva").textContent = DUR ? "Esta empresa no tiene ONs en ese tramo de duration." : "Esta empresa no tiene ONs con TIR en el último cierre."; return; }
   const grupos = SEG==="hd" ? [["ARG","Ley argentina",COL.ARG],["NY","Ley NY",COL.NY]] : SEG==="dl" ? [["dlf","Tasa fija","#e9cf98"],["dlz","Cupón cero","#c99cf2"]] : [["ars","En pesos","#5fd395"]];
   const grupo = r => SEG==="hd" ? (r.ley==="NY"?"NY":"ARG") : SEG==="dl" ? r.seg : "ars";
@@ -402,7 +427,7 @@ function curvaEmisor(){
     g += `<circle data-p="${i}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="${col}" stroke="var(--bg)" stroke-width="1.5"/>`;
     for(const yy of [y-11, y+20]) if(!choca(x,yy)){ puestas.push([x,yy]); g += `<text x="${x.toFixed(1)}" y="${yy.toFixed(1)}" text-anchor="middle" class="et">${esc(r.tk)}</text>`; break; } });
   svg.innerHTML = g;
-  $("n-curva").textContent = `${P.length} ONs de ${titulo(EMI)}: ${resumen.join(", ")}. Cada línea es la curva ajustada de las ONs de una misma ${SEG==="hd"?"legislación":"clase"}, desde la más corta hasta la más larga.` + (R.length?" Rombos: bonos soberanos de referencia.":"");
+  $("n-curva").textContent = `${P.length} ONs de ${titulo(EMI)}: ${resumen.join(", ")}. Cada línea es la curva ajustada de las ONs de una misma ${SEG==="hd"?"legislación":"clase"}, desde la más corta hasta la más larga.` + (R.length?" Rombos: bonos soberanos de referencia.":"") + (D.cal ? " Calificación: " + (cE ? [cE.fix?"FIX "+cE.fix.txt:"", cE.moodys?"Moody's "+cE.moodys.txt:""].filter(Boolean).join(" · ") : "sin calificación en FIX ni Moody's Local") + "." : "");
   const mostrar = (e, html) => { const b=svg.parentElement.getBoundingClientRect(); tip.innerHTML=html; tip.style.display="block";
     let x=e.clientX-b.left+14, y=e.clientY-b.top+14; if(x+tip.offsetWidth>b.width) x-=tip.offsetWidth+28; tip.style.left=x+"px"; tip.style.top=y+"px"; };
   svg.onmousemove = e => { const t=e.target;
@@ -419,7 +444,8 @@ function curva(){
   const tramo = DUR ? " · " + DURS.find(x=>x[0]===DUR)[1].toLowerCase() : "";
   $("t-curva").textContent = "Curva de " + NOMBRE[SEG] + tramo;
   const svg=$("svg-curva"), tip=$("tip-curva");
-  let P = filas().filter(r => r.ytm!=null && r.dm!=null && r.dm>=(DUR?0.01:0.08) && (!SEC || r.sec===SEC) && enDur(r));
+  const porCal = AGR==="cal" && D.cal;
+  let P = filas().filter(r => r.ytm!=null && r.dm!=null && r.dm>=(DUR?0.01:0.08) && (!SEC || r.sec===SEC) && enDur(r) && !(porCal && CALOFF.has(r.calg)));
   const n0 = P.length;
   if(DUR) P = sinExtremos(P);
   else {
@@ -439,8 +465,17 @@ function curva(){
   const paso = (ymax-ymin)>48 ? 16 : (ymax-ymin)>24 ? 8 : (ymax-ymin)>12 ? 4 : (ymax-ymin)>6 ? 2 : 1;
   for(let v=Math.ceil(ymin/paso)*paso; v<=ymax; v+=paso) g += `<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--row)"/><text x="${pl-8}" y="${Y(v)+4}" text-anchor="end" class="ax">${v}%</text>`;
   ejeX(g2 => g += g2, xmax, X, H, W, pr);
+  // por calificación: una curva ajustada por grupo (con 4 ONs o más), con su nombre al final
+  const ajuste = Q => { const xs=Q.map(r=>Math.log(r.dm+0.05)), yv=Q.map(r=>r.ytm), n=xs.length, mx=xs.reduce((a,b)=>a+b)/n, my=yv.reduce((a,b)=>a+b)/n;
+    const b = xs.reduce((s,x,i)=>s+(x-mx)*(yv[i]-my),0)/(xs.reduce((s,x)=>s+(x-mx)**2,0)||1); return x => my-b*mx + b*Math.log(x+0.05); };
+  const etq = [];
+  if(porCal) CALG.forEach(gq => { const Q = P.filter(r=>r.calg===gq); if(Q.length<4) return;
+    const f = ajuste(Q), xa=Math.min(...Q.map(r=>r.dm)), xb=Math.max(...Q.map(r=>r.dm)); let d="";
+    for(let i=0;i<=40;i++){ const x=xa+i/40*(xb-xa); d+=`${i?"L":"M"}${X(x).toFixed(1)} ${Y(f(x)).toFixed(1)}`; }
+    g += `<path d="${d}" fill="none" stroke="${CALCOL[gq]}" stroke-width="2.8" stroke-linecap="round" opacity=".95"/>`;
+    etq.push([X(xb)+8, Y(f(xb))+4, gq]); });
   // tendencia: ajuste logarítmico de las ONs del filtro
-  if(P.length>5){
+  if(!porCal && P.length>5){
     const xs=P.map(r=>Math.log(r.dm+0.05)), yv=P.map(r=>r.ytm), n=xs.length, mx=xs.reduce((a,b)=>a+b)/n, my=yv.reduce((a,b)=>a+b)/n;
     const b = xs.reduce((s,x,i)=>s+(x-mx)*(yv[i]-my),0)/(xs.reduce((s,x)=>s+(x-mx)**2,0)||1), a = my-b*mx;
     const xa=Math.min(...P.map(r=>r.dm)), xb=Math.max(...P.map(r=>r.dm)); let d=""; for(let i=0;i<=40;i++){ const x=xa+i/40*(xb-xa); d+=`${i?"L":"M"}${X(x).toFixed(1)} ${Y(a+b*Math.log(x+0.05)).toFixed(1)}`; }
@@ -449,14 +484,17 @@ function curva(){
   const maxv = Math.max(1, ...P.map(r=>r.volt||0));
   R.forEach((r,i) => { const x=X(r.dm), y=Y(r.ytm); g += `<path data-r="${i}" d="M${x} ${y-7}L${x+7} ${y}L${x} ${y+7}L${x-7} ${y}Z" fill="none" stroke="var(--mut)" stroke-width="1.6"/><text x="${x+9}" y="${y+4}" class="ax">${esc(r.tk)}</text>`; });
   P.forEach((r,i) => { const rad = 4 + 6*Math.sqrt((r.volt||0)/maxv);
-    const c = SEG==="hd" ? (COL[r.ley]||COL.ARG) : SEG==="dl" ? (r.seg==="dlz"?"#c99cf2":"#e9cf98") : "#5fd395";
-    g += `<circle data-p="${i}" cx="${X(r.dm).toFixed(1)}" cy="${Y(r.ytm).toFixed(1)}" r="${rad.toFixed(1)}" fill="${c}" fill-opacity=".75" stroke="var(--bg)" stroke-width="1"/>`; });
+    const c = porCal ? CALCOL[r.calg] : SEG==="hd" ? (COL[r.ley]||COL.ARG) : SEG==="dl" ? (r.seg==="dlz"?"#c99cf2":"#e9cf98") : "#5fd395";
+    g += `<circle data-p="${i}" cx="${X(r.dm).toFixed(1)}" cy="${Y(r.ytm).toFixed(1)}" r="${rad.toFixed(1)}" fill="${c}" fill-opacity="${porCal?".6":".75"}" stroke="var(--bg)" stroke-width="1"/>`; });
+  // nombres de las curvas: si dos quedan encimados se separan
+  etq.sort((a,b)=>a[1]-b[1]).forEach((e,i,A) => { if(i && e[1]-A[i-1][1] < 15) e[1] = A[i-1][1] + 15;
+    g += `<text x="${Math.min(e[0], W-pr-70).toFixed(1)}" y="${e[1].toFixed(1)}" class="et2" fill="${CALCOL[e[2]]}" stroke="var(--panel)" stroke-width="3" paint-order="stroke">${e[2]}</text>`; });
   svg.innerHTML = g;
-  $("n-curva").textContent = `${P.length} ONs` + (fuera?` · ${fuera} con TIR extrema quedan fuera de la escala`:"") + ". El tamaño de cada punto es el volumen del día; la línea punteada es la tendencia." + (SEG==="dl"?" Violeta: cupón cero; dorado: tasa fija.":"");
+  $("n-curva").textContent = `${P.length} ONs` + (fuera?` · ${fuera} con TIR extrema quedan fuera de la escala`:"") + ". El tamaño de cada punto es el volumen del día; " + (porCal ? "cada línea es la curva ajustada de un grupo de calificación (con 4 ONs o más). Calificación del emisor, la más baja entre FIX SCR y Moody's Local." : "la línea punteada es la tendencia." + (SEG==="dl"?" Violeta: cupón cero; dorado: tasa fija.":""));
   const mostrar = (e, html) => { const b=svg.parentElement.getBoundingClientRect(); tip.innerHTML=html; tip.style.display="block";
     let x=e.clientX-b.left+14, y=e.clientY-b.top+14; if(x+tip.offsetWidth>b.width) x-=tip.offsetWidth+28; tip.style.left=x+"px"; tip.style.top=y+"px"; };
   svg.onmousemove = e => { const t=e.target;
-    if(t.dataset.p!=null){ const r=P[+t.dataset.p]; mostrar(e, `<b>${esc(r.tk)} · ${esc(titulo(r.em))}</b><span>TIR <b>${pct(r.ytm)}</b></span><span>Duration <b>${nf(r.dm)}</b></span><span>Precio <b>${nf(r.px)}</b></span><span>Vence <b>${ddmmaa(r.fv)}</b></span>`); t.style.cursor="pointer"; }
+    if(t.dataset.p!=null){ const r=P[+t.dataset.p]; mostrar(e, `<b>${esc(r.tk)} · ${esc(titulo(r.em))}</b>${D.cal?`<span>Calificación <b>${r.cal?esc(r.cal.nota):"—"}</b></span>`:""}<span>TIR <b>${pct(r.ytm)}</b></span><span>Duration <b>${nf(r.dm)}</b></span><span>Precio <b>${nf(r.px)}</b></span><span>Vence <b>${ddmmaa(r.fv)}</b></span>`); t.style.cursor="pointer"; }
     else if(t.dataset.r!=null){ const r=R[+t.dataset.r]; mostrar(e, `<b>${esc(r.tk)} · soberano ley ${r.ley==="NY"?"NY":"argentina"}</b><span>TIR <b>${pct(r.ytm)}</b></span><span>Duration <b>${nf(r.dm)}</b></span>`); }
     else tip.style.display="none"; };
   svg.onmouseleave = () => tip.style.display="none";
@@ -475,6 +513,7 @@ function masOperadas(F){
 const COLS = [
   {k:"tk", t:"ON", f:r=>`<b>${esc(r.tk)}</b> <small>${esc(r.de||"")}</small>`},
   {k:"em", t:"Empresa", f:r=>`${esc(titulo(r.em))}<br><small>${esc(r.sec||"")}</small>`, iz:true},
+  {k:"calk", t:"Calif.", f:r=> r.cal ? `<span class="calif" style="--c:${CALCOL[r.calg]}" title="${esc(calTxt(r))}">${esc(r.cal.nota)}</span>` : '<span class="flat">—</span>', conCal:true},
   {k:"ley", t:"Ley / pago", f:r=>`<span class="ley ${r.ley==="NY"?"ny":"ar"}">${r.ley==="NY"?"NY":"ARG"}</span> <small>${esc(r.mp||"")}</small>`, solo:"hd"},
   {k:"cup", t:"Cupón", f:r=> r.idx ? `${esc(r.idx)} + ${nf((r.mg||0)*100)}%` : r.est==="Cupon Cero" ? "Cero" : pct((r.cup||0)*100)},
   {k:"fv", t:"Vence", f:r=>ddmmaa(r.fv)},
@@ -490,7 +529,7 @@ const COLS = [
 ];
 function tabla(){
   const q = $("buscar").value.trim().toLowerCase(), sec=$("f-sec").value, ley=$("f-ley").value, mp=$("f-mp").value, soloVol=$("f-vol").checked;
-  const cols = COLS.filter(c => !c.solo || c.solo===SEG);
+  const cols = COLS.filter(c => (!c.solo || c.solo===SEG) && (!c.conCal || D.cal));
   let F = filas().filter(r => (!q || r.tk.toLowerCase().includes(q) || (r.em||"").toLowerCase().includes(q))
     && (!sec || r.sec===sec) && (SEG!=="hd" || ((!ley || r.ley===ley) && (!mp || r.mp===mp))) && (!soloVol || r.volt>0));
   const k = ORDEN.k==="px" && SEG==="ars" ? "pxa" : ORDEN.k;
@@ -498,7 +537,7 @@ function tabla(){
     return (typeof x==="string" ? x.localeCompare(y) : x-y) * ORDEN.dir; });
   $("tabla").innerHTML = `<thead><tr>${cols.map(c=>`<th data-k="${c.k}" class="${c.iz?"iz":""} ${ORDEN.k===c.k?"ord":""}">${c.t}${ORDEN.k===c.k?(ORDEN.dir>0?" ▲":" ▼"):""}</th>`).join("")}</tr></thead><tbody>`
     + (F.length ? F.map(r=>`<tr data-tk="${esc(r.tk)}">${cols.map(c=>`<td class="${c.iz?"iz":""}">${c.f(r)}</td>`).join("")}</tr>`).join("") : `<tr><td colspan="${cols.length}" class="vacio">Ninguna ON coincide con el filtro.</td></tr>`) + "</tbody>";
-  $("tabla").querySelectorAll("th").forEach(th => th.onclick = () => { const k=th.dataset.k; ORDEN = {k, dir: ORDEN.k===k ? -ORDEN.dir : (["tk","em","ley","fv"].includes(k)?1:-1)}; tabla(); });
+  $("tabla").querySelectorAll("th").forEach(th => th.onclick = () => { const k=th.dataset.k; ORDEN = {k, dir: ORDEN.k===k ? -ORDEN.dir : (["tk","em","ley","fv","calk"].includes(k)?1:-1)}; tabla(); });
   $("tabla").querySelectorAll("tr[data-tk]").forEach(tr => tr.onclick = () => ficha(tr.dataset.tk));
 }
 
@@ -615,6 +654,7 @@ function ficha(tk){
     <button class="cerrar" aria-label="Cerrar" id="f-cerrar">✕</button>
     <div class="f-tit"><span class="f-tk">${esc(r.tk)}</span><span>${esc(titulo(r.em))} · ${esc(r.de||"")}</span></div>
     <div class="f-sub">${esc(r.sec||"")} · Ley ${r.ley==="NY"?"Nueva York":"argentina"} · ${moneda} · ISIN ${esc(r.isin||"—")}</div>
+    ${D.cal ? `<div class="f-cal">${r.cal ? `<span class="calif" style="--c:${CALCOL[r.calg]}">${esc(r.cal.nota)}</span> Calificación del emisor: ${[r.cal.fix?`FIX SCR <b>${esc(r.cal.fix.txt)}</b>${r.cal.fix.persp&&r.cal.fix.persp!=="N.C"?" ("+esc(r.cal.fix.persp.replace(/^Perspectiva /,"perspectiva ").toLowerCase())+")":""}`:"", r.cal.moodys?`Moody's Local <b>${esc(r.cal.moodys.txt)}</b>`:""].filter(Boolean).join(" · ")}` : "Sin calificación del emisor en FIX SCR ni en Moody's Local."}</div>` : ""}
     <div class="f-kpis">
       ${dato("Precio", precioTxt(r))}${dato("TIR", pct(r.ytm))}${dato("Duration", nf(r.dm))}${dato("Paridad", pct(r.par,1))}
     </div>
