@@ -69,6 +69,28 @@
 </style>
 <style>
   .kpis{grid-template-columns:repeat(5,minmax(0,1fr))}
+  /* avisos de pago */
+  .av{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:6px;border:1px solid var(--line2);color:var(--txt);text-decoration:none;white-space:nowrap;margin-left:4px}
+  a.av:hover{background:var(--chip)}
+  .av.pend{color:var(--mut);border-style:dashed}
+  .f-av{display:grid;gap:6px}
+  .f-av>div{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--panel2);border-radius:9px;padding:7px 10px;font-size:13px}
+  .f-av small{color:var(--mut)}
+  /* próximos pagos */
+  .grid2b.par{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pagos{max-height:560px;overflow-y:auto}
+  #t-pag tr.nd td{border-top:1px solid var(--line)}
+  #t-pag tbody tr:first-child td{border-top:0}
+  #t-pag tr{cursor:pointer}
+  #t-pag{font-size:13px}
+  #t-pag td,#t-pag th{padding-left:6px;padding-right:6px}
+  #t-pag .iz{text-align:left}
+  #t-pag .emp{display:inline-block;max-width:170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
+  .pg{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:6px;white-space:nowrap}
+  .pg.ren{color:#6fa8ff;background:rgba(111,168,255,.13)}
+  .pg.amo{color:#e9cf98;background:rgba(233,207,152,.14)}
+  .pg.vto{color:#4fd1a5;background:rgba(79,209,165,.14)}
+  @media (max-width:1000px){ .grid2b.par{grid-template-columns:minmax(0,1fr)} }
   /* calificación crediticia */
   .calif{display:inline-block;min-width:34px;text-align:center;padding:1px 7px;border-radius:6px;font-size:12px;font-weight:700;color:var(--c);border:1px solid var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
   .chip.cal i{width:9px;height:9px;border-radius:50%;display:inline-block}
@@ -210,10 +232,20 @@
       <div class="graf" id="g-curva"><svg id="svg-curva" viewBox="0 0 1000 360"></svg><div class="tip" id="tip-curva"></div></div>
       <p class="nota" id="n-curva"></p>
     </section>
+  </div>
+
+  <div class="grid2b par">
     <section class="card">
       <h2>Más operadas</h2>
       <p class="bajada">Las 10 ONs con más volumen del día, sumando las especies en pesos, MEP y cable.</p>
       <div class="scroll"><table id="t-top"></table></div>
+    </section>
+    <section class="card">
+      <h2>Próximos pagos</h2>
+      <p class="bajada">Renta y amortización que pagan las ONs, por cada 100 de valor nominal, según el flujo de fondos publicado por BYMA.</p>
+      <div class="chips" id="ch-pag"></div>
+      <div class="scroll pagos"><table id="t-pag"></table></div>
+      <p class="nota" id="n-pag"></p>
     </section>
   </div>
 
@@ -256,7 +288,7 @@ const titulo = s => String(s||"").toLowerCase().replace(/(^|[\s.(/-])([a-záéí
   .replace(/\b(S\.?a\.?u?\.?|S\.?r\.?l\.?|S\.?l\.?)(?=\s|$|,)/gi, m=>m.toUpperCase()).replace(/\b(De|Del|Y|La|Las|Los|El|En|Para)\b/g, m=>m.toLowerCase())
   .replace(/\b(Ypf|Aes|Ypf|Msu|Cgc|Irsa|Bbva|Hsbc|Icbc|Ssa|Tgs|Tgn|Bst|Cnv)\b/g, m=>m.toUpperCase());
 
-let D = null, SEG = "hd", SEC = "", EMI = "", DUR = "", AGR = "", CALOFF = new Set(), ORDEN = {k:"volt", dir:-1};
+let PAGD = 30, D = null, SEG = "hd", SEC = "", EMI = "", DUR = "", AGR = "", CALOFF = new Set(), ORDEN = {k:"volt", dir:-1};
 const SEGS = { hd:["hd"], dl:["dlz","dlf"], ars:["ars"] };
 const NOMBRE = { hd:"ONs en dólares", dl:"ONs dollar linked", ars:"ONs en pesos" };
 const BAJ = {
@@ -279,6 +311,9 @@ async function iniciar(){
   // calificaciones de riesgo del emisor (FIX SCR y Moody's Local); si el archivo no está, la página funciona igual
   try { D.cal = await fetch("data/calificaciones.json?v="+Date.now(), {cache:"no-store"}).then(r=>r.ok?r.json():null); } catch(e){ D.cal = null; }
   const ESC = (D.cal && D.cal.escala) || [];
+  // avisos de pago publicados en BYMA (con su PDF); también opcional
+  try { const A = await fetch("data/avisos.json?v="+Date.now(), {cache:"no-store"}).then(r=>r.ok?r.json():null); D.avisos = (A && A.avisos) || []; } catch(e){ D.avisos = []; }
+  D.avPor = {}; D.avisos.forEach(a => (D.avPor[a.tk] ||= []).push(a));
   D.rows.forEach(r => { const c = D.cal && D.cal.emisores[r.em]; r.cal = c || null; r.calg = c ? c.grupo : "Sin calificación"; r.calk = c ? ESC.indexOf(c.nota) : 99; });
   D.rows.forEach(r => r.volt = null);
   D.rows.forEach(r => r.volt = volTotal(r));
@@ -306,7 +341,7 @@ function dibujar(){
   $("t-curva").textContent = "Curva de " + NOMBRE[SEG];
   $("t-tabla").textContent = "Todas las " + NOMBRE[SEG];
   $("b-tabla").textContent = BAJ[SEG];
-  emisores(F); kpis(F); chipsSec(sectores); chipsDur(); chipsAgr(); curva(); masOperadas(F); tabla();
+  emisores(F); kpis(F); chipsSec(sectores); chipsDur(); chipsAgr(); curva(); masOperadas(F); pagos(F); tabla();
 }
 
 // ---------- KPIs
@@ -501,6 +536,46 @@ function curva(){
   svg.onclick = e => { const t=e.target; if(t.dataset.p!=null) ficha(P[+t.dataset.p].tk); };
 }
 
+// ---------- próximos pagos de renta y amortización (del flujo de fondos de cada ON)
+const DIAS = ["dom","lun","mar","mié","jue","vie","sáb"];
+function pagos(F){
+  const hoy = new Date().toLocaleDateString("sv-SE", {timeZone:"America/Argentina/Buenos_Aires"});
+  const lim = new Date(Date.parse(hoy+"T00:00:00Z") + PAGD*864e5).toISOString().slice(0,10);
+  const L = [];
+  F.forEach(r => {
+    const m = {};
+    (r.ren||[]).forEach(([f,v]) => { if(f>=hoy && f<=lim) (m[f] ||= {ren:0, amo:0}).ren += v; });
+    (r.amo||[]).forEach(([f,v]) => { if(f>=hoy && f<=lim) (m[f] ||= {ren:0, amo:0}).amo += v; });
+    Object.entries(m).forEach(([f,x]) => L.push({f, r, ...x}));
+  });
+  // cada pago del cronograma se cruza con el aviso publicado por la empresa (misma ON, fecha de pago cercana)
+  const dif = (a,b) => Math.abs(Date.parse(a) - Date.parse(b))/864e5, usados = new Set();
+  L.forEach(x => { const c = (D.avPor[x.r.tk]||[]).filter(a => a.fpago && dif(a.fpago, x.f) <= 7).sort((a,b) => (b.rect - a.rect) || b.pub.localeCompare(a.pub));
+    if(c.length){ x.av = c[0]; c.forEach(a => usados.add(a.id)); } });
+  // avisos de ONs del segmento que no coinciden con ninguna fecha del cronograma: igual se muestran
+  const tks = new Set(F.map(r=>r.tk));
+  D.avisos.filter(a => !usados.has(a.id) && a.fpago && a.fpago>=hoy && a.fpago<=lim && tks.has(a.tk)).forEach(a => {
+    const r = F.find(z=>z.tk===a.tk); if(r && !L.some(x=>x.av && x.av.id===a.id)) L.push({f:a.fpago, r, ren:0, amo:0, av:a, solo:true}); });
+  L.sort((a,b) => a.f.localeCompare(b.f) || a.r.tk.localeCompare(b.r.tk));
+  const avTxt = x => !x.av ? "" : x.av.pdf
+    ? `<a class="av" href="${esc(x.av.pdf)}" target="_blank" rel="noopener" title="${esc(x.av.titulo)}" onclick="event.stopPropagation()">Aviso PDF</a>`
+    : `<span class="av pend" title="${esc(x.av.titulo)} · el PDF se publica en la próxima actualización">Aviso publicado</span>`;
+  $("ch-pag").innerHTML = '<span class="ch-tit">Próximos</span>' + [7,15,30,60].map(d=>`<button class="chip${d===PAGD?" on":""}" data-d="${d}">${d} días</button>`).join("");
+  $("ch-pag").querySelectorAll("button").forEach(b => b.onclick = () => { PAGD = +b.dataset.d; pagos(filas()); });
+  const mon = r => SEG==="ars" ? "$" : SEG==="dl" ? "US$ (en $ al A3500)" : "US$ " + (r.mp==="CCL" ? "cable" : "MEP");
+  const tipo = x => x.amo>0 && x.f===x.r.fv ? '<span class="pg vto">Vencimiento</span>' : x.amo>0 && x.ren>0 ? '<span class="pg amo">Renta y amortización</span>' : x.amo>0 ? '<span class="pg amo">Amortización</span>' : '<span class="pg ren">Renta</span>';
+  let ant = "";
+  $("t-pag").innerHTML = L.length ? `<thead><tr><th class="iz">Fecha</th><th class="iz">ON</th><th>Pago</th><th>Renta</th><th>Amort.</th><th>Total</th></tr></thead><tbody>` +
+    L.map(x => { const d = new Date(x.f+"T12:00:00Z"), nueva = x.f!==ant; ant = x.f;
+      return `<tr data-tk="${esc(x.r.tk)}" class="${nueva?"nd":""}"><td class="iz">${nueva ? `<b>${ddmm(x.f)}</b> <small>${DIAS[d.getUTCDay()]}</small>` : ""}</td>`
+        + `<td class="iz"><b>${esc(x.r.tk)}</b><br><small class="emp">${esc(titulo(x.r.em))}</small></td><td>${x.solo ? '<span class="pg ren">Pago</span>' : tipo(x)} ${avTxt(x)}<br><small>${mon(x.r)}${x.r.idx?" · estimada":""}${x.av && x.av.fpago!==x.f ? " · aviso: paga el "+ddmm(x.av.fpago) : ""}${x.av && x.av.rect ? " · rectificado" : ""}</small></td>`
+        + (x.solo ? `<td colspan="3" class="flat">ver aviso</td></tr>` : `<td>${x.ren ? nf(x.ren,4) : "—"}</td><td>${x.amo ? nf(x.amo,2)+"%" : "—"}</td><td><b>${nf(x.ren+x.amo,4)}</b></td></tr>`); }).join("") + "</tbody>"
+    : `<tbody><tr><td class="vacio">No hay pagos en los próximos ${PAGD} días.</td></tr></tbody>`;
+  $("t-pag").querySelectorAll("tr[data-tk]").forEach(tr => tr.onclick = () => ficha(tr.dataset.tk));
+  const nOn = new Set(L.map(x=>x.r.tk)).size, nAm = L.filter(x=>x.amo>0).length, nAv = L.filter(x=>x.av).length;
+  $("n-pag").textContent = L.length ? `${L.length} pagos de ${nOn} ONs en los próximos ${PAGD} días` + (nAm ? `, ${nAm} con amortización` : "") + (nAv ? `; ${nAv} ya tienen el aviso de pago publicado por la empresa en BYMA` : "") + ". Las fechas son las del cronograma de la emisión: si caen en un día inhábil se pagan el hábil siguiente. En las de tasa variable la renta se estima con la tasa de hoy. Tocá un pago para ver la ficha." : "";
+}
+
 // ---------- tablas
 function precioTxt(r){ return SEG==="ars" ? "$ "+nf(r.pxa) : "US$ "+nf(r.px); }
 function masOperadas(F){
@@ -667,6 +742,7 @@ function ficha(tk){
     </div>
     ${hi && hi.length>1 ? `<h3>TIR en las últimas ${hi.length} ruedas</h3><div class="f-spark">${spark(hi.map(x=>x))}<span>${pct(hi[0])} → <b>${pct(hi[hi.length-1])}</b></span></div>` : ""}
     ${simHTML(r)}
+    ${(D.avPor[r.tk]||[]).length ? `<h3>Avisos de pago <small>publicados en BYMA</small></h3><div class="f-av">${D.avPor[r.tk].slice().sort((a,b)=>b.pub.localeCompare(a.pub)).map(a=>`<div><span>${a.fpago?"Paga el <b>"+ddmmaa(a.fpago)+"</b>":"Aviso"}${a.rect?" · rectificativo":""}<br><small>Publicado el ${ddmmaa(a.pub.slice(0,10))}</small></span>${a.pdf?`<a class="av" href="${esc(a.pdf)}" target="_blank" rel="noopener">Ver PDF</a>`:'<span class="av pend">PDF en camino</span>'}</div>`).join("")}</div>` : ""}
     <h3>Especies</h3>
     <div class="scroll"><table class="f-t"><thead><tr><th>Ticker</th><th>Moneda</th><th>Precio</th><th>TIR</th><th>Volumen</th></tr></thead><tbody>
       ${esp.map(e=>`<tr><td><b>${esc(e.tk)}</b></td><td>${e.esp==="O"?"Pesos":e.esp==="D"?"Dólar MEP":"Dólar cable"}</td><td>${e.esp==="O"?"$ "+nf(e.pxa):"US$ "+nf(e.pxa)}</td><td>${pct(e.ytm)}</td><td>${e.vol?"$ "+millones(e.vol):"—"}</td></tr>`).join("")}
