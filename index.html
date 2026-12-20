@@ -408,7 +408,7 @@ function chipsAgr(){
 const calTxt = r => !r.cal ? "Sin calificación" : r.cal.nota + " · " + [r.cal.fix?"FIX "+r.cal.fix.txt:"", r.cal.moodys?"Moody's "+r.cal.moodys.txt:""].filter(Boolean).join(" · ");
 function chipsSec(sectores){
   $("ch-sec").innerHTML = ['<button class="chip on" data-s="">Todos</button>'].concat(sectores.map(s=>`<button class="chip" data-s="${esc(s)}">${esc(s)}</button>`)).join("")
-    + (SEG==="hd" ? '<span class="sep"></span><span class="leyenda"><i style="background:'+COL.ARG+'"></i>Ley argentina <i style="background:'+COL.NY+'"></i>Ley NY <i class="rombo"></i>Bonos soberanos</span>' : "");
+    + (SEG==="hd" ? '<span class="sep"></span><span class="leyenda"><i style="background:'+COL.ARG+'"></i>Ley argentina <i style="background:'+COL.NY+'"></i>Ley NY</span>' : "");
   $("ch-sec").querySelectorAll("button").forEach(b => b.onclick = () => { SEC=b.dataset.s; if(EMI){ EMI=""; $("f-emi").value=""; } $("ch-sec").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); curva(); });
 }
 // lista de empresas del segmento para el selector (con cuántas ONs tiene cada una)
@@ -431,7 +431,7 @@ function curvaEmisor(){
   const grupo = r => SEG==="hd" ? (r.ley==="NY"?"NY":"ARG") : SEG==="dl" ? r.seg : "ars";
   // soberanos de referencia hasta un poco más allá de la ON más larga
   const dmax = Math.max(...P.map(r=>r.dm));
-  const R = SEG==="hd" ? (D.ref||[]).filter(r => /^(GD|AL)/.test(r.tk) && r.ytm!=null && r.dm!=null && r.dm<=dmax+1.5 && enDur(r)) : [];
+  const R = [];   // sin bonos soberanos en la curva de ONs
   const all = P.concat(R);
   const W=1000,H=360,pl=50,pr=96,pt=24,pb=34;
   const xmax = Math.max(...all.map(r=>r.dm))<=0.95 ? Math.ceil((Math.max(...all.map(r=>r.dm))+0.05)*10)/10 : Math.max(1, Math.ceil(Math.max(...all.map(r=>r.dm))+0.3));
@@ -490,7 +490,7 @@ function curva(){
     P = P.filter(r => r.ytm>=lo && r.ytm<=hi);
   }
   const fuera = n0 - P.length;
-  const R = SEG==="hd" ? (D.ref||[]).filter(r => /^(GD|AL|AE)/.test(r.tk) && r.ytm!=null && r.dm!=null && enDur(r)) : [];
+  const R = [];   // sin bonos soberanos en la curva de ONs
   const all = P.concat(R);
   if(!all.length){ svg.innerHTML=""; $("n-curva").textContent="Sin datos para este filtro."; return; }
   const W=1000,H=360,pl=50,pr=20,pt=14,pb=34;
