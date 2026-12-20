@@ -7,9 +7,13 @@
   BYMA corta si se pide más de un PDF por minuto: se baja de a uno, con pausa, unos pocos por corrida;
   los que faltan quedan pendientes para la próxima.
 - Se guardan en data/avisos.json los avisos cuya fecha de pago es de los últimos 20 días en adelante.
+- Además, de cada aviso de suscripción / resultado de colocación de ONs se lee la calificación de riesgo
+  que figura en el PDF (FIX "AA(arg)", Moody's "AA.ar", etc.) y se guarda por emisor en data/calif_avisos.json.
+  Ese PDF no se publica: se lee y se descarta.
 """
 import json, os, re, sys, time
 from datetime import datetime, timedelta, timezone
+import io
 import requests
 
 ART = timezone(timedelta(hours=-3))
@@ -41,12 +45,50 @@ def tickers():
     return base
 
 
-def avisos_byma(base):
+def hechos():
     r = req("POST", BYMA + "bnown/relevant-facts", json={"filter": True, "page": 1, "pageSize": 500}, timeout=30,
             headers={**UA, "Content-Type": "application/json", "Options": "noticias", "Origin": "https://open.bymadata.com.ar"})
     r.raise_for_status()
+    return r.json().get("data", [])
+
+
+def colocaciones(H):
+    """Avisos de suscripción, resultado de colocación y suplementos de ONs: ahí figura la calificación."""
     out = []
-    for x in r.json().get("data", []):
+    for x in H:
+        tit = re.sub(r"\s+", " ", (x.get("referencia") or "")).strip()
+        if not x.get("descarga") or not re.search(r"obligaci", tit, re.I): continue
+        if not re.search(r"aviso de (suscripci|resultado)|suplemento de (prospecto|precio)", tit, re.I): continue
+        if re.search(r"fideicomiso", tit, re.I): continue
+        out.append({"id": x["descarga"], "ext": (x.get("tipoArchivo") or "pdf").lower(), "emisor": (x.get("emisor") or "").strip(),
+                    "pub": x["fecha"][:10], "titulo": tit})
+    return out
+
+
+ESCALA = ["AAA", "AA+", "AA", "AA-", "A+", "A", "A-", "BBB+", "BBB", "BBB-", "BB+", "BB", "BB-", "B+", "B", "B-",
+          "CCC+", "CCC", "CCC-", "CC", "C", "RD", "D", "E"]
+PATRONES = [("FIX u otra (arg)", re.compile(r"\b(AAA|AA|A|BBB|BB|B|CCC|CC|C|D)\s?([+-]?)\s?\(arg\)")),
+            ("Moody's Local", re.compile(r"\b(AAA|AA|A|BBB|BB|B|CCC|CC|C)([+-]?)\.ar\b"))]
+
+
+def calificacion_pdf(contenido):
+    """Lee el texto del PDF y devuelve las calificaciones de largo plazo que encuentra (sin repetir)."""
+    from pypdf import PdfReader
+    txt = " ".join((pg.extract_text() or "") for pg in PdfReader(io.BytesIO(contenido)).pages[:12])
+    txt = re.sub(r"\s+", " ", txt)
+    vistas = []
+    for fuente, pat in PATRONES:
+        for m in pat.finditer(txt):
+            nota = m.group(1) + m.group(2)
+            if nota in ESCALA:
+                t = m.group(0).replace(" ", "")
+                if t not in [v["txt"] for v in vistas]: vistas.append({"nota": nota, "txt": t, "fuente": fuente})
+    return vistas
+
+
+def avisos_byma(base, H):
+    out = []
+    for x in H:
         tit = re.sub(r"\s+", " ", (x.get("referencia") or "")).strip()
         if not re.search(r"aviso de pago", tit, re.I) or not re.search(r"obligaci", tit, re.I) or not x.get("descarga"):
             continue
@@ -67,6 +109,11 @@ def archivo(a):
     return f"{a['id']}.{a['ext']}"
 
 
+def descargar(id_):
+    return req("GET", BYMA + f"sba/download/{id_}", timeout=(10, 40),
+               headers={**UA, "Options": "notices-and-events", "Origin": "https://open.bymadata.com.ar"})
+
+
 def bajar(avisos):
     os.makedirs(CARPETA, exist_ok=True)
     pend = sorted([a for a in avisos if not os.path.exists(os.path.join(CARPETA, archivo(a)))],
@@ -75,8 +122,7 @@ def bajar(avisos):
     for i, a in enumerate(pend[:MAX_PDF]):
         if i: time.sleep(PAUSA)
         try:
-            r = req("GET", BYMA + f"sba/download/{a['id']}", timeout=(10, 40),
-                    headers={**UA, "Options": "notices-and-events", "Origin": "https://open.bymadata.com.ar"})
+            r = descargar(a["id"])
         except Exception as e:
             print(f"PDF {a['id']} falló: {e}"); break
         if r.status_code != 200 or (a["ext"] == "pdf" and r.content[:5] != b"%PDF-"):
@@ -87,6 +133,44 @@ def bajar(avisos):
     return n, len(pend) - n
 
 
+def calificar(nuevas, cupo):
+    """Lee la calificación de los avisos de colocación pendientes (usa lo que queda del cupo de descargas)."""
+    ruta = os.path.join(DATA, "calif_avisos.json")
+    doc = {"procesados": [], "pendientes": [], "emisores": {}}
+    if os.path.exists(ruta):
+        with open(ruta, encoding="utf-8") as f: doc.update(json.load(f))
+    hechos_ids = set(doc["procesados"]) | {p["id"] for p in doc["pendientes"]}
+    doc["pendientes"] += [c for c in nuevas if c["id"] not in hechos_ids]
+    doc["pendientes"].sort(key=lambda c: c["pub"], reverse=True)          # primero los más nuevos
+    hechos_n = 0
+    for c in list(doc["pendientes"])[:max(0, cupo)]:
+        if hechos_n: time.sleep(PAUSA)
+        try:
+            r = descargar(c["id"])
+        except Exception as e:
+            print(f"Colocación {c['id']} falló: {e}"); break
+        hechos_n += 1
+        if r.status_code != 200:
+            print(f"Colocación {c['id']}: BYMA respondió {r.status_code}; queda para la próxima"); break
+        try:
+            vistas = calificacion_pdf(r.content) if r.content[:5] == b"%PDF-" else []
+        except Exception as e:
+            print(f"Colocación {c['id']}: no se pudo leer el PDF ({e})"); vistas = []
+        doc["pendientes"] = [p for p in doc["pendientes"] if p["id"] != c["id"]]
+        doc["procesados"].append(c["id"])
+        if vistas and c["emisor"]:
+            peor = max(vistas, key=lambda v: ESCALA.index(v["nota"]))
+            previo = doc["emisores"].get(c["emisor"])
+            if not previo or previo["fecha"] <= c["pub"]:                   # queda el aviso más reciente
+                doc["emisores"][c["emisor"]] = {"nota": peor["nota"], "txt": " · ".join(v["txt"] for v in vistas),
+                                                "fecha": c["pub"], "titulo": c["titulo"]}
+    doc["procesados"] = doc["procesados"][-3000:]
+    doc["pendientes"] = doc["pendientes"][:300]
+    with open(ruta, "w", encoding="utf-8") as f:
+        json.dump(doc, f, ensure_ascii=False, separators=(",", ":"))
+    print(f"Calificaciones en avisos de colocación: {hechos_n} leídos, {len(doc['pendientes'])} pendientes, {len(doc['emisores'])} emisores")
+
+
 def main():
     os.makedirs(DATA, exist_ok=True)
     ruta = os.path.join(DATA, "avisos.json")
@@ -94,8 +178,10 @@ def main():
     if os.path.exists(ruta):
         with open(ruta, encoding="utf-8") as f: previo = json.load(f).get("avisos", [])
     todos = {a["id"]: a for a in previo}
+    H = []
     try:
-        for a in avisos_byma(tickers()):
+        H = hechos()
+        for a in avisos_byma(tickers(), H):
             todos[a["id"]] = a
     except Exception as e:
         print(f"BYMA hechos relevantes falló: {e}")
@@ -114,6 +200,12 @@ def main():
         json.dump({"actualizado": datetime.now(ART).isoformat(timespec="seconds"), "avisos": avisos}, f,
                   ensure_ascii=False, separators=(",", ":"))
     print(f"Avisos de pago: {len(avisos)} ({bajados} PDF nuevos, {pendientes} pendientes)")
+    # con lo que queda del cupo de descargas, se leen calificaciones de avisos de colocación
+    if bajados: time.sleep(PAUSA)
+    try:
+        calificar(colocaciones(H), MAX_PDF - bajados)
+    except Exception as e:
+        print(f"Calificaciones de avisos: error {e}")
 
 
 if __name__ == "__main__":

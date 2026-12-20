@@ -153,8 +153,17 @@ def main():
             fuentes[clave] = {"ok": True, "lista": list(peor.values())}
             print(f"{clave}: {len(peor)} entidades")
         except Exception as e:
-            print(f"{clave}: error {e} — se conserva lo anterior"); errores[clave] = str(e)[:300]
-            fuentes[clave] = {"ok": False, "previo": {em: v[clave] for em, v in previo.get("emisores", {}).items() if clave in v}}
+            print(f"{clave}: error {e}"); errores[clave] = str(e)[:300]
+            base = os.path.join(DATA, "calificaciones_base.json")
+            if clave == "moodys" and os.path.exists(base):
+                # Moody's no le responde al bot: se usa la foto de su listado (con su fecha a la vista)
+                with open(base, encoding="utf-8") as f: b = json.load(f)
+                lista = [{"nombre": x["nombre"], "nota": nota(x["txt"]), "txt": x["txt"], "fecha": b["fecha"], "persp": "", "foto": b["fecha"]}
+                         for x in b["entidades"] if nota(x["txt"])]
+                fuentes[clave] = {"ok": True, "lista": lista}
+                print(f"moodys: uso la foto del {b['fecha']} ({len(lista)} entidades)")
+            else:
+                fuentes[clave] = {"ok": False, "previo": {em: v[clave] for em, v in previo.get("emisores", {}).items() if clave in v}}
 
     res = {}
     for clave, fu in fuentes.items():
@@ -163,11 +172,19 @@ def main():
             for em, (nombre, _) in cruzar(emisores, [(x["nombre"], x["nota"]) for x in fu["lista"]]).items():
                 x = por[nombre]
                 res.setdefault(em, {})[clave] = {"nota": x["nota"], "txt": x["txt"], "persp": x["persp"], "fecha": x["fecha"], "entidad": nombre}
+                if x.get("foto"): res[em][clave]["foto"] = x["foto"]
         else:
             for em, v in fu["previo"].items():
                 if em in emisores: res.setdefault(em, {})[clave] = v
+    # emisores que no califican FIX ni Moody's: la calificación que figura en su último aviso de colocación
+    pa = os.path.join(DATA, "calif_avisos.json")
+    if os.path.exists(pa):
+        with open(pa, encoding="utf-8") as f: av = json.load(f).get("emisores", {})
+        faltan = [e for e in emisores if e not in res]
+        for em, (nombre, _) in cruzar(faltan, [(n, v["nota"]) for n, v in av.items()]).items():
+            res[em] = {"aviso": {**av[nombre], "entidad": nombre}}
     for em, v in res.items():
-        notas = [v[k]["nota"] for k in ("fix", "moodys") if k in v]
+        notas = [v[k]["nota"] for k in ("fix", "moodys", "aviso") if k in v]
         v["nota"] = max(notas, key=ESCALA.index)
         v["grupo"] = grupo(v["nota"])
 
