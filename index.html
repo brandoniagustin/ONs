@@ -69,6 +69,25 @@
 </style>
 <style>
   .kpis{grid-template-columns:repeat(5,minmax(0,1fr))}
+  /* filtro de duration de la curva */
+  .ch-tit{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin-right:4px}
+  /* simulador de la ficha */
+  .sim{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+  .sim-b{background:var(--panel2);border-radius:12px;padding:12px 14px;min-width:0}
+  .sim-t td,.sim-t th{white-space:nowrap}
+  .sim-b h4{margin:0 0 10px;font-size:13.5px}
+  .sim-in{display:flex;gap:10px;flex-wrap:wrap}
+  .sim-in label{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--mut);flex:1 1 140px}
+  .sim-in input,.sim-in select{font:inherit;font-size:15px;font-weight:600;padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--txt);width:100%}
+  .sim-b input[type=range]{width:100%;margin:12px 0 2px;accent-color:var(--acc)}
+  .sim-rng{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--mut)}
+  .sim-rng button{font:inherit;font-size:11.5px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mut);cursor:pointer}
+  .sim-o{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+  .sim-o div{background:var(--bg);border-radius:9px;padding:7px 9px;display:flex;flex-direction:column;gap:2px;min-width:0}
+  .sim-o span{color:var(--mut);font-size:11px}
+  .sim-o b{font-size:14px;font-weight:700}
+  .sim-t{margin-top:10px}
+  @media (max-width:700px){ .sim-o{grid-template-columns:repeat(2,minmax(0,1fr))} }
   /* selector de empresa de la curva */
   .emi{display:flex;align-items:center;gap:10px;margin:0 0 10px}
   .emi label{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
@@ -178,6 +197,7 @@
       <p class="bajada" id="b-curva">TIR contra duration modificada de cada ON. Pasá el mouse o tocá un punto.</p>
       <div class="emi"><label for="f-emi">Empresa</label><select id="f-emi"><option value="">Todas las empresas</option></select></div>
       <div class="chips" id="ch-sec"></div>
+      <div class="chips" id="ch-dur"></div>
       <div class="graf" id="g-curva"><svg id="svg-curva" viewBox="0 0 1000 420"></svg><div class="tip" id="tip-curva"></div></div>
       <p class="nota" id="n-curva"></p>
     </section>
@@ -227,7 +247,7 @@ const titulo = s => String(s||"").toLowerCase().replace(/(^|[\s.(/-])([a-záéí
   .replace(/\b(S\.?a\.?u?\.?|S\.?r\.?l\.?|S\.?l\.?)(?=\s|$|,)/gi, m=>m.toUpperCase()).replace(/\b(De|Del|Y|La|Las|Los|El|En|Para)\b/g, m=>m.toLowerCase())
   .replace(/\b(Ypf|Aes|Ypf|Msu|Cgc|Irsa|Bbva|Hsbc|Icbc|Ssa|Tgs|Tgn|Bst|Cnv)\b/g, m=>m.toUpperCase());
 
-let D = null, SEG = "hd", SEC = "", EMI = "", ORDEN = {k:"volt", dir:-1};
+let D = null, SEG = "hd", SEC = "", EMI = "", DUR = "", ORDEN = {k:"volt", dir:-1};
 const SEGS = { hd:["hd"], dl:["dlz","dlf"], ars:["ars"] };
 const NOMBRE = { hd:"ONs en dólares", dl:"ONs dollar linked", ars:"ONs en pesos" };
 const BAJ = {
@@ -252,7 +272,7 @@ async function iniciar(){
   $("hora").textContent = "cierre del " + ddmm(D.fecha);
   document.querySelectorAll("#solapas button").forEach(b => b.onclick = () => {
     SEG = b.dataset.s; SEC = ""; EMI = ""; document.querySelectorAll("#solapas button").forEach(x => x.classList.toggle("on", x===b));
-    $("f-sec").value = ""; dibujar();
+    $("f-sec").value = ""; DUR = ""; dibujar();
   });
   ["buscar","f-sec","f-ley","f-mp","f-vol"].forEach(id => $(id).addEventListener("input", tabla));
   $("f-emi").addEventListener("change", e => { EMI = e.target.value; if(EMI){ SEC = ""; $("ch-sec").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x.dataset.s==="")); } curva(); });
@@ -271,7 +291,7 @@ function dibujar(){
   $("t-curva").textContent = "Curva de " + NOMBRE[SEG];
   $("t-tabla").textContent = "Todas las " + NOMBRE[SEG];
   $("b-tabla").textContent = BAJ[SEG];
-  emisores(F); kpis(F); chipsSec(sectores); curva(); masOperadas(F); tabla();
+  emisores(F); kpis(F); chipsSec(sectores); chipsDur(); curva(); masOperadas(F); tabla();
 }
 
 // ---------- KPIs
@@ -302,6 +322,28 @@ function kpis(F){
 
 // ---------- curva TIR vs duration
 const COL = { NY:"#8fb0f5", ARG:"#e9cf98" };
+// tramos de duration para recortar la curva (en años de duration modificada)
+const DURS = [["","Todas"],["3m","Hasta 3 meses",0,0.25],["6m","Hasta 6 meses",0,0.5],["1a","Hasta 1 año",0,1],["1-3","1 a 3 años",1,3],["3+","Más de 3 años",3,99]];
+const enDur = r => { const t = DURS.find(x=>x[0]===DUR); return !t || !t[0] || (r.dm>t[2] && r.dm<=t[3]); };
+function chipsDur(){
+  $("ch-dur").innerHTML = '<span class="ch-tit">Duration</span>' + DURS.map(([k,t])=>`<button class="chip${k===DUR?" on":""}" data-d="${k}">${t}</button>`).join("");
+  $("ch-dur").querySelectorAll("button").forEach(b => b.onclick = () => { DUR = b.dataset.d; chipsDur(); curva(); });
+}
+// con un tramo elegido, las TIR extremas se descartan por rango intercuartil (sirve también con pocas ONs)
+function sinExtremos(P){
+  const ys = P.map(r=>r.ytm).sort((a,b)=>a-b); if(ys.length<5) return P;
+  const q = p => ys[Math.round(p*(ys.length-1))], q1=q(.25), q3=q(.75), iqr=Math.max(q3-q1,1);
+  return P.filter(r => r.ytm>=q1-1.5*iqr && r.ytm<=q3+1.5*iqr);
+}
+// eje de duration: en años, o en meses si la curva no pasa de 1 año
+function ejeX(add, xmax, X, H, W, pr){
+  if(xmax<=1){ const paso = xmax<=0.3 ? 1/12 : xmax<=0.6 ? 1/12 : 2/12;
+    for(let v=0; v<=xmax+1e-9; v+=paso) if(X(v) < W-pr-95) add(`<text x="${X(v)}" y="${H-12}" text-anchor="middle" class="ax">${Math.round(v*12)}</text>`);
+    add(`<text x="${W-pr}" y="${H-12}" text-anchor="end" class="ax">duration (meses)</text>`); return; }
+  const pasoX = xmax>12 ? 2 : 1;
+  for(let v=0; v<=xmax; v+=pasoX) add(`<text x="${X(v)}" y="${H-12}" text-anchor="middle" class="ax">${v}</text>`);
+  add(`<text x="${W-pr}" y="${H-12}" text-anchor="end" class="ax">duration (años)</text>`);
+}
 function chipsSec(sectores){
   $("ch-sec").innerHTML = ['<button class="chip on" data-s="">Todos</button>'].concat(sectores.map(s=>`<button class="chip" data-s="${esc(s)}">${esc(s)}</button>`)).join("")
     + (SEG==="hd" ? '<span class="sep"></span><span class="leyenda"><i style="background:'+COL.ARG+'"></i>Ley argentina <i style="background:'+COL.NY+'"></i>Ley NY <i class="rombo"></i>Bonos soberanos</span>' : "");
@@ -318,27 +360,25 @@ function emisores(F){
 // curva de una sola empresa: una línea por legislación, uniendo sus ONs de menor a mayor duration
 function curvaEmisor(){
   const svg=$("svg-curva"), tip=$("tip-curva");
-  const P = filas().filter(r => r.em===EMI && r.ytm!=null && r.dm!=null && r.dm>0).sort((a,b)=>a.dm-b.dm);
+  const P = filas().filter(r => r.em===EMI && r.ytm!=null && r.dm!=null && r.dm>0 && enDur(r)).sort((a,b)=>a.dm-b.dm);
   $("f-emi").classList.add("on");
-  $("t-curva").textContent = "Curva de " + titulo(EMI);
-  if(!P.length){ svg.innerHTML=""; $("n-curva").textContent="Esta empresa no tiene ONs con TIR en el último cierre."; return; }
+  $("t-curva").textContent = "Curva de " + titulo(EMI) + (DUR ? " · " + DURS.find(x=>x[0]===DUR)[1].toLowerCase() : "");
+  if(!P.length){ svg.innerHTML=""; $("n-curva").textContent = DUR ? "Esta empresa no tiene ONs en ese tramo de duration." : "Esta empresa no tiene ONs con TIR en el último cierre."; return; }
   const grupos = SEG==="hd" ? [["ARG","Ley argentina",COL.ARG],["NY","Ley NY",COL.NY]] : SEG==="dl" ? [["dlf","Tasa fija","#e9cf98"],["dlz","Cupón cero","#c99cf2"]] : [["ars","En pesos","#5fd395"]];
   const grupo = r => SEG==="hd" ? (r.ley==="NY"?"NY":"ARG") : SEG==="dl" ? r.seg : "ars";
   // soberanos de referencia hasta un poco más allá de la ON más larga
   const dmax = Math.max(...P.map(r=>r.dm));
-  const R = SEG==="hd" ? (D.ref||[]).filter(r => /^(GD|AL)/.test(r.tk) && r.ytm!=null && r.dm!=null && r.dm<=dmax+1.5) : [];
+  const R = SEG==="hd" ? (D.ref||[]).filter(r => /^(GD|AL)/.test(r.tk) && r.ytm!=null && r.dm!=null && r.dm<=dmax+1.5 && enDur(r)) : [];
   const all = P.concat(R);
   const W=1000,H=420,pl=50,pr=96,pt=24,pb=34;
-  const xmax = Math.max(1, Math.ceil(Math.max(...all.map(r=>r.dm))+0.3));
+  const xmax = Math.max(...all.map(r=>r.dm))<=0.95 ? Math.ceil((Math.max(...all.map(r=>r.dm))+0.05)*10)/10 : Math.max(1, Math.ceil(Math.max(...all.map(r=>r.dm))+0.3));
   let ymin = Math.floor(Math.min(...all.map(r=>r.ytm))-0.5), ymax = Math.ceil(Math.max(...all.map(r=>r.ytm))+0.5);
   if(ymax-ymin<3){ const m=(ymax+ymin)/2; ymin=Math.floor(m-1.5); ymax=Math.ceil(m+1.5); }
   const X = v => pl + v/xmax*(W-pl-pr), Y = v => pt + (ymax-v)/(ymax-ymin)*(H-pt-pb);
   let g = "";
   const paso = (ymax-ymin)>24 ? 8 : (ymax-ymin)>12 ? 4 : (ymax-ymin)>6 ? 2 : 1;
   for(let v=Math.ceil(ymin/paso)*paso; v<=ymax; v+=paso) g += `<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--row)"/><text x="${pl-8}" y="${Y(v)+4}" text-anchor="end" class="ax">${v}%</text>`;
-  const pasoX = xmax>12 ? 2 : 1;
-  for(let v=0; v<=xmax; v+=pasoX) g += `<text x="${X(v)}" y="${H-12}" text-anchor="middle" class="ax">${v}</text>`;
-  g += `<text x="${W-pr}" y="${H-12}" text-anchor="end" class="ax">duration (años)</text>`;
+  ejeX(g2 => g += g2, xmax, X, H, W, pr);
   R.forEach((r,i) => { const x=X(r.dm), y=Y(r.ytm); g += `<path data-r="${i}" d="M${x} ${y-6}L${x+6} ${y}L${x} ${y+6}L${x-6} ${y}Z" fill="none" stroke="var(--mut)" stroke-width="1.4" opacity=".7"/><text x="${x+8}" y="${y+4}" class="ax" opacity=".8">${esc(r.tk)}</text>`; });
   const resumen = [];
   grupos.forEach(([k,nom,col]) => {
@@ -373,30 +413,34 @@ function curvaEmisor(){
 function curva(){
   if(EMI) return curvaEmisor();
   $("f-emi").classList.remove("on");
-  $("t-curva").textContent = "Curva de " + NOMBRE[SEG];
+  const tramo = DUR ? " · " + DURS.find(x=>x[0]===DUR)[1].toLowerCase() : "";
+  $("t-curva").textContent = "Curva de " + NOMBRE[SEG] + tramo;
   const svg=$("svg-curva"), tip=$("tip-curva");
-  let P = filas().filter(r => r.ytm!=null && r.dm!=null && r.dm>=0.08 && (!SEC || r.sec===SEC));
-  // los extremos (ONs a punto de vencer o sin operaciones) deforman la escala: se dejan afuera del 3% de cada punta
-  const ys = P.map(r=>r.ytm).sort((a,b)=>a-b), q = p => ys[Math.min(ys.length-1, Math.max(0, Math.round(p*(ys.length-1))))];
-  let lo = ys.length ? q(.03) : 0, hi = ys.length ? q(.97) : 10;
-  const fuera = P.filter(r => r.ytm<lo || r.ytm>hi).length;
-  P = P.filter(r => r.ytm>=lo && r.ytm<=hi);
-  const R = SEG==="hd" ? (D.ref||[]).filter(r => /^(GD|AL|AE)/.test(r.tk) && r.ytm!=null && r.dm!=null) : [];
+  let P = filas().filter(r => r.ytm!=null && r.dm!=null && r.dm>=(DUR?0.01:0.08) && (!SEC || r.sec===SEC) && enDur(r));
+  const n0 = P.length;
+  if(DUR) P = sinExtremos(P);
+  else {
+    // los extremos (ONs a punto de vencer o sin operaciones) deforman la escala: se dejan afuera del 3% de cada punta
+    const ys = P.map(r=>r.ytm).sort((a,b)=>a-b), q = p => ys[Math.min(ys.length-1, Math.max(0, Math.round(p*(ys.length-1))))];
+    const lo = ys.length ? q(.03) : 0, hi = ys.length ? q(.97) : 10;
+    P = P.filter(r => r.ytm>=lo && r.ytm<=hi);
+  }
+  const fuera = n0 - P.length;
+  const R = SEG==="hd" ? (D.ref||[]).filter(r => /^(GD|AL|AE)/.test(r.tk) && r.ytm!=null && r.dm!=null && enDur(r)) : [];
   const all = P.concat(R);
   if(!all.length){ svg.innerHTML=""; $("n-curva").textContent="Sin datos para este filtro."; return; }
   const W=1000,H=420,pl=50,pr=20,pt=14,pb=34;
-  const xmax = Math.ceil(Math.max(...all.map(r=>r.dm))+0.2), ymin = Math.floor(Math.min(...all.map(r=>r.ytm))-0.5), ymax = Math.ceil(Math.max(...all.map(r=>r.ytm))+0.5);
+  const xmax = DUR && Math.max(...all.map(r=>r.dm))<=1 ? Math.min(1, Math.ceil((Math.max(...all.map(r=>r.dm))+0.03)*10)/10) : Math.ceil(Math.max(...all.map(r=>r.dm))+0.2), ymin = Math.floor(Math.min(...all.map(r=>r.ytm))-0.5), ymax = Math.ceil(Math.max(...all.map(r=>r.ytm))+0.5);
   const X = v => pl + v/xmax*(W-pl-pr), Y = v => pt + (ymax-v)/(ymax-ymin)*(H-pt-pb);
   let g = "";
-  const paso = (ymax-ymin)>12 ? 4 : (ymax-ymin)>6 ? 2 : 1;
+  const paso = (ymax-ymin)>48 ? 16 : (ymax-ymin)>24 ? 8 : (ymax-ymin)>12 ? 4 : (ymax-ymin)>6 ? 2 : 1;
   for(let v=Math.ceil(ymin/paso)*paso; v<=ymax; v+=paso) g += `<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--row)"/><text x="${pl-8}" y="${Y(v)+4}" text-anchor="end" class="ax">${v}%</text>`;
-  for(let v=0; v<=xmax; v++) g += `<text x="${X(v)}" y="${H-12}" text-anchor="middle" class="ax">${v}</text>`;
-  g += `<text x="${W-pr}" y="${H-12}" text-anchor="end" class="ax">duration (años)</text>`;
+  ejeX(g2 => g += g2, xmax, X, H, W, pr);
   // tendencia: ajuste logarítmico de las ONs del filtro
   if(P.length>5){
     const xs=P.map(r=>Math.log(r.dm+0.05)), yv=P.map(r=>r.ytm), n=xs.length, mx=xs.reduce((a,b)=>a+b)/n, my=yv.reduce((a,b)=>a+b)/n;
     const b = xs.reduce((s,x,i)=>s+(x-mx)*(yv[i]-my),0)/(xs.reduce((s,x)=>s+(x-mx)**2,0)||1), a = my-b*mx;
-    let d=""; for(let i=0;i<=40;i++){ const x=0.1+i/40*(xmax-0.1); d+=`${i?"L":"M"}${X(x).toFixed(1)} ${Y(a+b*Math.log(x+0.05)).toFixed(1)}`; }
+    const xa=Math.min(...P.map(r=>r.dm)), xb=Math.max(...P.map(r=>r.dm)); let d=""; for(let i=0;i<=40;i++){ const x=xa+i/40*(xb-xa); d+=`${i?"L":"M"}${X(x).toFixed(1)} ${Y(a+b*Math.log(x+0.05)).toFixed(1)}`; }
     g += `<path d="${d}" fill="none" stroke="var(--mut)" stroke-dasharray="5 5" stroke-width="1.4" opacity=".7"/>`;
   }
   const maxv = Math.max(1, ...P.map(r=>r.volt||0));
@@ -454,6 +498,105 @@ function tabla(){
 }
 
 // ---------- ficha de cada ON
+// ---------- simulador de la ficha: precio ↔ TIR, movimientos de tasa y retorno a un horizonte
+// Usa el flujo de fondos publicado (renta + amortización por cada 100 de valor nominal original), descontado desde la
+// fecha de liquidación con TIR efectiva anual y años de 365 días: es la misma convención con la que BYMA publica TIR,
+// duration y convexidad, así que con el precio de mercado da los mismos números.
+const SIM = {};
+function flujoSim(r){
+  const liq = new Date((D.fecha_liq || D.fecha) + "T00:00:00Z"), m = new Map();
+  (r.ren||[]).forEach(([f,v]) => m.set(f, (m.get(f)||0) + v)); (r.amo||[]).forEach(([f,v]) => m.set(f, (m.get(f)||0) + v));
+  return [...m].map(([f,v]) => [(new Date(f+"T00:00:00Z") - liq)/864e5/365, v, f]).filter(x => x[0] > 0 && x[1] > 0).sort((a,b) => a[0]-b[0]);
+}
+const vpSim = (F, y, desde=0) => F.reduce((s,[t,v]) => t>desde ? s + v/Math.pow(1+y, t-desde) : s, 0);
+function tirSim(F, p, desde=0){ // TIR (en tanto por uno) que hace que el valor presente sea p
+  if(!(p>0) || !F.some(x=>x[0]>desde)) return null;
+  let lo=-0.95, hi=0.5; while(vpSim(F,hi,desde)>p && hi<1e3) hi*=2;
+  for(let i=0;i<120;i++){ const m=(lo+hi)/2; vpSim(F,m,desde)>p ? lo=m : hi=m; }
+  return (lo+hi)/2;
+}
+function metrSim(F, y){
+  const P = vpSim(F,y); let mac=0, cv=0;
+  F.forEach(([t,v]) => { const d = v/Math.pow(1+y,t); mac += t*d; cv += t*(t+1)*d/Math.pow(1+y,2); });
+  return { P, dm: mac/P/(1+y), cx: cv/P };
+}
+function simHTML(r){
+  const F = flujoSim(r); if(!F.length || r.px==null) return "";
+  const mon = r.seg==="ars" ? "$" : "US$", y0 = tirSim(F, r.px);
+  const difiere = y0!=null && r.ytm!=null && Math.abs(y0*100 - r.ytm) > 0.15;
+  Object.assign(SIM, { r, F, mon, px0: r.px });
+  return `<h3>Simulador <small>liquidación ${ddmmaa(D.fecha_liq || D.fecha)} · precio por cada 100 de valor nominal, con interés corrido</small></h3>
+  <div class="sim">
+    <div class="sim-b">
+      <h4>Precio ↔ TIR</h4>
+      <div class="sim-in"><label>Precio ${mon}<input id="s-px" type="number" step="0.01" inputmode="decimal"></label><label>TIR %<input id="s-tir" type="number" step="0.01" inputmode="decimal"></label></div>
+      <input id="s-rpx" type="range" min="-15" max="15" step="0.05" value="0" aria-label="Variación del precio">
+      <div class="sim-rng"><span>−15%</span><button type="button" id="s-reset">Volver al precio de mercado</button><span>+15%</span></div>
+      <div class="sim-o" id="s-o1"></div>
+    </div>
+    <div class="sim-b">
+      <h4>Si la TIR se mueve</h4>
+      <input id="s-dy" type="range" min="-300" max="300" step="5" value="100" aria-label="Movimiento de la TIR en puntos básicos">
+      <div class="sim-o" id="s-o2"></div>
+      <div class="scroll"><table class="f-t sim-t" id="s-t2"></table></div>
+    </div>
+    <div class="sim-b">
+      <h4>Retorno a un horizonte</h4>
+      <div class="sim-in"><label>Vendo en<select id="s-h"><option value="1">1 mes</option><option value="3">3 meses</option><option value="6" selected>6 meses</option><option value="12">1 año</option><option value="24">2 años</option></select></label><label>TIR de salida %<input id="s-ys" type="number" step="0.05" inputmode="decimal"></label></div>
+      <div class="sim-o" id="s-o3"></div>
+    </div>
+  </div>
+  <p class="nota">Partís del precio del simulador. ${difiere ? `<b>Ojo:</b> con el flujo publicado este precio da una TIR de ${pct(y0*100)} y BYMA informa ${pct(r.ytm)}; los cálculos usan el flujo. ` : ""}${r.idx ? `Tasa variable: el flujo está proyectado con la ${esc(r.idx)} vigente. ` : ""}${r.seg==="dlf"||r.seg==="dlz" ? "Dollar linked: todo en dólares al tipo de cambio A3500. " : ""}El retorno no reinvierte los pagos que cobrás en el medio.</p>`;
+}
+function simIniciar(){
+  if(!SIM.F || !$("s-px")) return;
+  const { F, mon, r } = SIM, signoTxt = v => (v>0?"+":"") + nf(v) + "%";
+  const pbTxt = v => { const n = Math.round(v); return (n>0?"+":"") + nf(n===0?0:n,0) + " pb"; };
+  const pxIn=$("s-px"), tirIn=$("s-tir"), rpx=$("s-rpx");
+  const dato = (n,v,cls="") => `<div><span>${n}</span><b class="${cls}">${v}</b></div>`;
+  function calcular(){
+    const P = SIM.px, y = tirSim(F, P); if(y==null) return;
+    const m = metrSim(F, y);
+    $("s-o1").innerHTML = dato("Precio limpio", mon+" "+nf(P - (r.ai||0)))
+      + dato("Paridad", r.vt ? pct(P/r.vt*100,1) : "—") + dato("Duration", nf(m.dm)) + dato("Convexidad", nf(m.cx))
+      + dato("vs. mercado", signoTxt((P/SIM.px0-1)*100), P>SIM.px0?"up":P<SIM.px0?"down":"flat")
+      + dato("TIR vs. mercado", r.ytm!=null ? pbTxt((y*100-r.ytm)*100) : "—");
+    // shock de TIR
+    const dy = +$("s-dy").value, exacto = (d) => vpSim(F, y + d/1e4)/P - 1, dur = d => -m.dm*d/1e4, durc = d => -m.dm*d/1e4 + 0.5*m.cx*(d/1e4)**2;
+    const e = exacto(dy);
+    $("s-o2").innerHTML = dato("Movimiento", (dy>0?"+":"")+dy+" pb") + dato("TIR nueva", pct(y*100+dy/100))
+      + dato("Precio nuevo", mon+" "+nf(P*(1+e))) + dato("Variación", signoTxt(e*100), e>0?"up":e<0?"down":"flat")
+      + dato("Por duration", signoTxt(dur(dy)*100)) + dato("Duration + convexidad", signoTxt(durc(dy)*100));
+    $("s-t2").innerHTML = `<thead><tr><th>TIR</th><th>Precio</th><th>Variación</th><th>Por duration</th></tr></thead><tbody>`
+      + [-200,-100,-50,50,100,200].map(d => { const x=exacto(d); return `<tr><td>${d>0?"+":""}${d} pb · ${pct(y*100+d/100)}</td><td>${mon} ${nf(P*(1+x))}</td><td class="${x>0?"up":"down"}">${signoTxt(x*100)}</td><td>${signoTxt(dur(d)*100)}</td></tr>`; }).join("") + "</tbody>";
+    // horizonte
+    const H = +$("s-h").value/12, ys = parseFloat($("s-ys").value);
+    const ySal = isNaN(ys) ? y : ys/100;
+    const cobra = F.filter(x=>x[0]<=H).reduce((s,x)=>s+x[1],0), quedan = F.some(x=>x[0]>H);
+    const PH = quedan ? vpSim(F, ySal, H) : 0, R = (PH + cobra)/P - 1, Ra = Math.pow(1+R, 1/H) - 1;
+    const be = quedan ? tirSim(F, P - cobra, H) : null;
+    $("s-o3").innerHTML = dato("Cobrás en el medio", mon+" "+nf(cobra))
+      + dato(quedan ? "Precio de venta" : "Vence antes", quedan ? mon+" "+nf(PH) : "—")
+      + dato("Retorno total", signoTxt(R*100), R>0?"up":R<0?"down":"flat") + dato("Anualizado", signoTxt(Ra*100), Ra>0?"up":Ra<0?"down":"flat")
+      + (be!=null ? dato("Empate si la TIR de salida es", pct(be*100)) + dato("Margen vs. TIR de compra", pbTxt((be-y)*1e4), be>y?"up":"down") : "");
+  }
+  function ponerPx(P, desde){
+    SIM.px = Math.max(0.01, P);
+    if(desde!=="px") pxIn.value = SIM.px.toFixed(2);
+    const y = tirSim(F, SIM.px); if(desde!=="tir") tirIn.value = y==null ? "" : (y*100).toFixed(2);
+    if(desde!=="rng") rpx.value = Math.max(-15, Math.min(15, (SIM.px/SIM.px0-1)*100)).toFixed(2);
+    if(desde!=="ys" && !$("s-ys").dataset.tocado) $("s-ys").value = y==null ? "" : (y*100).toFixed(2);
+    calcular();
+  }
+  pxIn.oninput = () => { const v=parseFloat(pxIn.value); if(v>0) ponerPx(v, "px"); };
+  tirIn.oninput = () => { const v=parseFloat(tirIn.value); if(!isNaN(v) && v>-90) ponerPx(vpSim(F, v/100), "tir"); };
+  rpx.oninput = () => ponerPx(SIM.px0*(1 + rpx.value/100), "rng");
+  $("s-reset").onclick = () => { delete $("s-ys").dataset.tocado; ponerPx(SIM.px0); };
+  $("s-dy").oninput = calcular; $("s-h").onchange = calcular;
+  $("s-ys").oninput = () => { $("s-ys").dataset.tocado = 1; calcular(); };
+  ponerPx(SIM.px0);
+}
+
 function ficha(tk){
   const r = D && D.rows.find(x => x.tk===tk); if(!r) return;
   const pagos = {}; (r.ren||[]).forEach(([f,v]) => (pagos[f] ||= [f,0,0])[1] += v); (r.amo||[]).forEach(([f,v]) => (pagos[f] ||= [f,0,0])[2] += v);
@@ -478,6 +621,7 @@ function ficha(tk){
       ${dato("Vida promedio", nf(r.wal)+" años")}${dato("Monto emitido", r.mto ? (r.me==="ARS"?"$ ":"US$ ")+millones(r.mto) : "—")}${dato("Valor residual", nf(r.vr,2)+"%")}
     </div>
     ${hi && hi.length>1 ? `<h3>TIR en las últimas ${hi.length} ruedas</h3><div class="f-spark">${spark(hi.map(x=>x))}<span>${pct(hi[0])} → <b>${pct(hi[hi.length-1])}</b></span></div>` : ""}
+    ${simHTML(r)}
     <h3>Especies</h3>
     <div class="scroll"><table class="f-t"><thead><tr><th>Ticker</th><th>Moneda</th><th>Precio</th><th>TIR</th><th>Volumen</th></tr></thead><tbody>
       ${esp.map(e=>`<tr><td><b>${esc(e.tk)}</b></td><td>${e.esp==="O"?"Pesos":e.esp==="D"?"Dólar MEP":"Dólar cable"}</td><td>${e.esp==="O"?"$ "+nf(e.pxa):"US$ "+nf(e.pxa)}</td><td>${pct(e.ytm)}</td><td>${e.vol?"$ "+millones(e.vol):"—"}</td></tr>`).join("")}
@@ -490,6 +634,7 @@ function ficha(tk){
     <p class="nota">Datos del cierre del ${ddmmaa(D.fecha)} publicados por BYMA. ${r.idx?"El flujo de una ON a tasa variable está calculado con la tasa vigente; cambia con la "+esc(r.idx)+".":""}</p>`;
   $("ficha-fondo").hidden = false; document.body.classList.add("con-ficha");
   $("f-cerrar").onclick = cerrar;
+  simIniciar();
   history.replaceState(null, "", "?on="+encodeURIComponent(tk));
 }
 function cerrar(){ $("ficha-fondo").hidden = true; document.body.classList.remove("con-ficha"); history.replaceState(null, "", location.pathname); }
