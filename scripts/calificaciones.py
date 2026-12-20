@@ -39,7 +39,8 @@ VACIAS = {"de", "del", "la", "las", "los", "el", "y", "e"}
 
 
 def tokens(nombre):
-    s = unicodedata.normalize("NFD", nombre or "").encode("ascii", "ignore").decode().lower()
+    s = re.sub(r"[\s\u00a0]+", " ", nombre or "")                        # BYMA a veces usa espacios duros (NBSP)
+    s = unicodedata.normalize("NFD", s).encode("ascii", "ignore").decode().lower()
     s = re.sub(r"\bcia\b\.?", "compania ", s); s = re.sub(r"\bhnos?\b\.?", "hermanos ", s)
     t = [x for x in re.split(r"[^a-z0-9&]+", s) if x]
     out = []
