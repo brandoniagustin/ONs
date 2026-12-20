@@ -69,6 +69,17 @@
 </style>
 <style>
   .kpis{grid-template-columns:repeat(5,minmax(0,1fr))}
+  /* barra de rango de duration */
+  .rango{display:inline-flex;align-items:center;gap:10px;margin-left:8px;min-width:260px;flex:1 1 260px;max-width:420px}
+  .rg-pista{position:relative;flex:1;height:22px}
+  .rg-pista::before{content:"";position:absolute;left:0;right:0;top:9px;height:4px;border-radius:4px;background:var(--line)}
+  .rg-pista i{position:absolute;top:9px;height:4px;border-radius:4px;background:var(--acc)}
+  .rg-pista input{position:absolute;left:0;top:0;width:100%;height:22px;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none}
+  .rg-pista input::-webkit-slider-thumb{pointer-events:auto;-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--acc);border:2px solid var(--bg);cursor:pointer;margin-top:0}
+  .rg-pista input::-moz-range-thumb{pointer-events:auto;width:14px;height:14px;border-radius:50%;background:var(--acc);border:2px solid var(--bg);cursor:pointer}
+  .rg-pista input::-webkit-slider-runnable-track{background:none}
+  .rg-pista input::-moz-range-track{background:none}
+  #rg-txt{font-size:12.5px;color:var(--txt);white-space:nowrap;min-width:110px}
   /* avisos de pago */
   .av{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:6px;border:1px solid var(--line2);color:var(--txt);text-decoration:none;white-space:nowrap;margin-left:4px}
   a.av:hover{background:var(--chip)}
@@ -374,10 +385,25 @@ function kpis(F){
 const COL = { NY:"#8fb0f5", ARG:"#e9cf98" };
 // tramos de duration para recortar la curva (en años de duration modificada)
 const DURS = [["","Todas"],["3m","Hasta 3 meses",0,0.25],["6m","Hasta 6 meses",0,0.5],["1a","Hasta 1 año",0,1],["1-3","1 a 3 años",1,3],["3+","Más de 3 años",3,99]];
-const enDur = r => { const t = DURS.find(x=>x[0]===DUR); return !t || !t[0] || (r.dm>t[2] && r.dm<=t[3]); };
+// además de los tramos fijos, una barra con dos extremos para elegir cualquier rango ("rango")
+let DRANGO = [0, 99];
+const durLim = () => { if(DUR==="rango") return DRANGO; const t = DURS.find(x=>x[0]===DUR); return t && t[0] ? [t[2], t[3]] : null; };
+const enDur = r => { const l = durLim(); return !l || (r.dm>l[0] && r.dm<=l[1]); };
+const durTxt = v => v<1 ? Math.round(v*12)+" meses" : nf(v,1).replace(",0","")+(v===1?" año":" años");
 function chipsDur(){
-  $("ch-dur").innerHTML = '<span class="ch-tit">Duration</span>' + DURS.map(([k,t])=>`<button class="chip${k===DUR?" on":""}" data-d="${k}">${t}</button>`).join("");
-  $("ch-dur").querySelectorAll("button").forEach(b => b.onclick = () => { DUR = b.dataset.d; chipsDur(); curva(); });
+  const top = Math.min(15, Math.max(1, Math.ceil(Math.max(0, ...filas().map(r=>r.dm||0)))));
+  const l = durLim() || [0, top], a = Math.max(0, l[0]), b = Math.min(top, l[1]);
+  $("ch-dur").innerHTML = '<span class="ch-tit">Duration</span>' + DURS.map(([k,t])=>`<button class="chip${k===DUR?" on":""}" data-d="${k}">${t}</button>`).join("")
+    + `<span class="rango" title="Arrastrá los extremos para elegir el rango de duration"><span class="rg-pista"><i id="rg-sel"></i>`
+    + `<input type="range" id="rg-a" min="0" max="${top}" step="0.05" value="${a}" aria-label="Duration desde"><input type="range" id="rg-b" min="0" max="${top}" step="0.05" value="${b}" aria-label="Duration hasta"></span><span id="rg-txt"></span></span>`;
+  $("ch-dur").querySelectorAll("button").forEach(bt => bt.onclick = () => { DUR = bt.dataset.d; chipsDur(); curva(); });
+  const A = $("rg-a"), B = $("rg-b");
+  const pintar = () => { const x=+A.value, y=+B.value; $("rg-sel").style.left = (x/top*100)+"%"; $("rg-sel").style.width = ((y-x)/top*100)+"%";
+    $("rg-txt").textContent = (x<=0 && y>=top) ? "todas" : x<=0 ? "hasta " + durTxt(y) : y>=top ? "más de " + durTxt(x) : (x<1&&y<1 ? Math.round(x*12)+" a "+durTxt(y) : x>=1 ? nf(x,1).replace(",0","")+" a "+durTxt(y) : durTxt(x)+" a "+durTxt(y)); };
+  const mover = quien => { let x=+A.value, y=+B.value; if(y-x < 0.1){ if(quien===A){ x = y-0.1; A.value = x; } else { y = x+0.1; B.value = y; } }
+    DUR = (x<=0 && y>=top) ? "" : "rango"; DRANGO = [Math.max(0,x), y>=top ? 99 : y];
+    $("ch-dur").querySelectorAll("button").forEach(bt => bt.classList.toggle("on", bt.dataset.d===DUR)); pintar(); curva(); };
+  A.oninput = () => mover(A); B.oninput = () => mover(B); pintar();
 }
 // con un tramo elegido, las TIR extremas se descartan por rango intercuartil (sirve también con pocas ONs)
 function sinExtremos(P){
@@ -386,12 +412,12 @@ function sinExtremos(P){
   return P.filter(r => r.ytm>=q1-1.5*iqr && r.ytm<=q3+1.5*iqr);
 }
 // eje de duration: en años, o en meses si la curva no pasa de 1 año
-function ejeX(add, xmax, X, H, W, pr){
-  if(xmax<=1){ const paso = xmax<=0.3 ? 1/12 : xmax<=0.6 ? 1/12 : 2/12;
-    for(let v=0; v<=xmax+1e-9; v+=paso) if(X(v) < W-pr-95) add(`<text x="${X(v)}" y="${H-12}" text-anchor="middle" class="ax">${Math.round(v*12)}</text>`);
+function ejeX(add, xmax, X, H, W, pr, xmin=0){
+  if(xmax<=1){ const paso = xmax-xmin<=0.6 ? 1/12 : 2/12;
+    for(let v=Math.ceil(xmin/paso-1e-9)*paso; v<=xmax+1e-9; v+=paso) if(X(v) < W-pr-95) add(`<text x="${X(v)}" y="${H-12}" text-anchor="middle" class="ax">${Math.round(v*12)}</text>`);
     add(`<text x="${W-pr}" y="${H-12}" text-anchor="end" class="ax">duration (meses)</text>`); return; }
-  const pasoX = xmax>12 ? 2 : 1;
-  for(let v=0; v<=xmax; v+=pasoX) if(X(v) < W-pr-95) add(`<text x="${X(v)}" y="${H-12}" text-anchor="middle" class="ax">${v}</text>`);
+  const pasoX = xmax-xmin>12 ? 2 : xmax-xmin<=2 ? 0.5 : 1;
+  for(let v=Math.ceil(xmin/pasoX-1e-9)*pasoX; v<=xmax+1e-9; v+=pasoX) if(X(v) < W-pr-95) add(`<text x="${X(v)}" y="${H-12}" text-anchor="middle" class="ax">${nf(v, v%1?1:0)}</text>`);
   add(`<text x="${W-pr}" y="${H-12}" text-anchor="end" class="ax">duration (años)</text>`);
 }
 // curvas por calificación crediticia del emisor
@@ -425,7 +451,7 @@ function curvaEmisor(){
   const P = filas().filter(r => r.em===EMI && r.ytm!=null && r.dm!=null && r.dm>0 && enDur(r)).sort((a,b)=>a.dm-b.dm);
   $("f-emi").classList.add("on");
   const cE = D.cal && D.cal.emisores[EMI];
-  $("t-curva").textContent = "Curva de " + titulo(EMI) + (cE ? " · " + cE.nota : "") + (DUR ? " · " + DURS.find(x=>x[0]===DUR)[1].toLowerCase() : "");
+  $("t-curva").textContent = "Curva de " + titulo(EMI) + (cE ? " · " + cE.nota : "") + (DUR==="rango" ? " · duration " + $("rg-txt").textContent : DUR ? " · " + DURS.find(x=>x[0]===DUR)[1].toLowerCase() : "");
   if(!P.length){ svg.innerHTML=""; $("n-curva").textContent = DUR ? "Esta empresa no tiene ONs en ese tramo de duration." : "Esta empresa no tiene ONs con TIR en el último cierre."; return; }
   const grupos = SEG==="hd" ? [["ARG","Ley argentina",COL.ARG],["NY","Ley NY",COL.NY]] : SEG==="dl" ? [["dlf","Tasa fija","#e9cf98"],["dlz","Cupón cero","#c99cf2"]] : [["ars","En pesos","#5fd395"]];
   const grupo = r => SEG==="hd" ? (r.ley==="NY"?"NY":"ARG") : SEG==="dl" ? r.seg : "ars";
@@ -476,7 +502,7 @@ function curvaEmisor(){
 function curva(){
   if(EMI) return curvaEmisor();
   $("f-emi").classList.remove("on");
-  const tramo = DUR ? " · " + DURS.find(x=>x[0]===DUR)[1].toLowerCase() : "";
+  const tramo = DUR==="rango" ? " · duration " + $("rg-txt").textContent : DUR ? " · " + DURS.find(x=>x[0]===DUR)[1].toLowerCase() : "";
   $("t-curva").textContent = "Curva de " + NOMBRE[SEG] + tramo;
   const svg=$("svg-curva"), tip=$("tip-curva");
   const porCal = AGR==="cal" && D.cal;
@@ -494,12 +520,15 @@ function curva(){
   const all = P.concat(R);
   if(!all.length){ svg.innerHTML=""; $("n-curva").textContent="Sin datos para este filtro."; return; }
   const W=1000,H=360,pl=50,pr=20,pt=14,pb=34;
-  const xmax = DUR && Math.max(...all.map(r=>r.dm))<=1 ? Math.min(1, Math.ceil((Math.max(...all.map(r=>r.dm))+0.03)*10)/10) : Math.ceil(Math.max(...all.map(r=>r.dm))+0.2), ymin = Math.floor(Math.min(...all.map(r=>r.ytm))-0.5), ymax = Math.ceil(Math.max(...all.map(r=>r.ytm))+0.5);
-  const X = v => pl + v/xmax*(W-pl-pr), Y = v => pt + (ymax-v)/(ymax-ymin)*(H-pt-pb);
+  const dLo = Math.min(...all.map(r=>r.dm)), dHi = Math.max(...all.map(r=>r.dm));
+  const xmax = DUR && dHi<=1 ? Math.min(1, Math.ceil((dHi+0.03)*10)/10) : Math.ceil(dHi+0.2);
+  // con un tramo que no empieza en cero, el eje arranca cerca de la ON más corta para usar todo el ancho
+  const xmin = DUR && durLim()[0]>0 ? Math.max(0, Math.floor((dLo - (xmax-dLo)*0.04)*(xmax<=1?12:2))/(xmax<=1?12:2)) : 0, ymin = Math.floor(Math.min(...all.map(r=>r.ytm))-0.5), ymax = Math.ceil(Math.max(...all.map(r=>r.ytm))+0.5);
+  const X = v => pl + (v-xmin)/(xmax-xmin)*(W-pl-pr), Y = v => pt + (ymax-v)/(ymax-ymin)*(H-pt-pb);
   let g = "";
   const paso = (ymax-ymin)>48 ? 16 : (ymax-ymin)>24 ? 8 : (ymax-ymin)>12 ? 4 : (ymax-ymin)>6 ? 2 : 1;
   for(let v=Math.ceil(ymin/paso)*paso; v<=ymax; v+=paso) g += `<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--row)"/><text x="${pl-8}" y="${Y(v)+4}" text-anchor="end" class="ax">${v}%</text>`;
-  ejeX(g2 => g += g2, xmax, X, H, W, pr);
+  ejeX(g2 => g += g2, xmax, X, H, W, pr, xmin);
   // por calificación: una curva ajustada por grupo (con 4 ONs o más), con su nombre al final
   const ajuste = Q => { const xs=Q.map(r=>Math.log(r.dm+0.05)), yv=Q.map(r=>r.ytm), n=xs.length, mx=xs.reduce((a,b)=>a+b)/n, my=yv.reduce((a,b)=>a+b)/n;
     const b = xs.reduce((s,x,i)=>s+(x-mx)*(yv[i]-my),0)/(xs.reduce((s,x)=>s+(x-mx)**2,0)||1); return x => my-b*mx + b*Math.log(x+0.05); };
