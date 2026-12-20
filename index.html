@@ -69,6 +69,7 @@
 </style>
 <style>
   .kpis{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .grid2b.apilada{grid-template-columns:minmax(0,1fr)}
   /* filtro de duration de la curva */
   .ch-tit{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin-right:4px}
   /* simulador de la ficha */
@@ -191,14 +192,14 @@
 
   <div class="kpis" id="kpis"><div class="vacio">Cargando el cierre de BYMA…</div></div>
 
-  <div class="grid2b">
+  <div class="grid2b apilada">
     <section class="card">
       <h2 id="t-curva">Curva de ONs</h2>
       <p class="bajada" id="b-curva">TIR contra duration modificada de cada ON. Pasá el mouse o tocá un punto.</p>
       <div class="emi"><label for="f-emi">Empresa</label><select id="f-emi"><option value="">Todas las empresas</option></select></div>
       <div class="chips" id="ch-sec"></div>
       <div class="chips" id="ch-dur"></div>
-      <div class="graf" id="g-curva"><svg id="svg-curva" viewBox="0 0 1000 420"></svg><div class="tip" id="tip-curva"></div></div>
+      <div class="graf" id="g-curva"><svg id="svg-curva" viewBox="0 0 1000 360"></svg><div class="tip" id="tip-curva"></div></div>
       <p class="nota" id="n-curva"></p>
     </section>
     <section class="card">
@@ -251,9 +252,9 @@ let D = null, SEG = "hd", SEC = "", EMI = "", DUR = "", ORDEN = {k:"volt", dir:-
 const SEGS = { hd:["hd"], dl:["dlz","dlf"], ars:["ars"] };
 const NOMBRE = { hd:"ONs en dólares", dl:"ONs dollar linked", ars:"ONs en pesos" };
 const BAJ = {
-  hd: "Hard dollar: pagan renta y amortización en dólares (MEP o cable). Precio en US$ por cada 100 de valor nominal.",
-  dl: "Dollar linked: se suscriben y pagan en pesos al tipo de cambio oficial (A3500). Precio expresado en US$.",
-  ars: "En pesos: tasa variable (TAMAR o BADLAR más un margen). Precio en pesos por cada 100 de valor nominal."
+  hd: "Hard dollar: pagan renta y amortización en dólares (MEP o cable). Precios en US$ por cada 100 de valor nominal: el dirty incluye el cupón corrido y el clean no.",
+  dl: "Dollar linked: se suscriben y pagan en pesos al tipo de cambio oficial (A3500). Precios en US$ por cada 100 de valor nominal: el dirty incluye el cupón corrido y el clean no.",
+  ars: "En pesos: tasa variable (TAMAR o BADLAR más un margen). Precios en pesos por cada 100 de valor nominal: el dirty incluye el cupón corrido y el clean no."
 };
 
 function volTotal(r){ // volumen del día en pesos sumando la especie en pesos y sus especies D y C
@@ -269,6 +270,8 @@ async function iniciar(){
   D.espPor = {}; (D.esp||[]).forEach(e => (D.espPor[e.base] ||= []).push(e));
   D.rows.forEach(r => r.volt = null);
   D.rows.forEach(r => r.volt = volTotal(r));
+  // el precio de BYMA es dirty (incluye el cupón corrido); el clean es el precio menos el interés corrido
+  D.rows.forEach(r => { r.pxl = r.px!=null && r.ai!=null ? r.px - r.ai : null; });
   $("hora").textContent = "cierre del " + ddmm(D.fecha);
   document.querySelectorAll("#solapas button").forEach(b => b.onclick = () => {
     SEG = b.dataset.s; SEC = ""; EMI = ""; document.querySelectorAll("#solapas button").forEach(x => x.classList.toggle("on", x===b));
@@ -341,7 +344,7 @@ function ejeX(add, xmax, X, H, W, pr){
     for(let v=0; v<=xmax+1e-9; v+=paso) if(X(v) < W-pr-95) add(`<text x="${X(v)}" y="${H-12}" text-anchor="middle" class="ax">${Math.round(v*12)}</text>`);
     add(`<text x="${W-pr}" y="${H-12}" text-anchor="end" class="ax">duration (meses)</text>`); return; }
   const pasoX = xmax>12 ? 2 : 1;
-  for(let v=0; v<=xmax; v+=pasoX) add(`<text x="${X(v)}" y="${H-12}" text-anchor="middle" class="ax">${v}</text>`);
+  for(let v=0; v<=xmax; v+=pasoX) if(X(v) < W-pr-95) add(`<text x="${X(v)}" y="${H-12}" text-anchor="middle" class="ax">${v}</text>`);
   add(`<text x="${W-pr}" y="${H-12}" text-anchor="end" class="ax">duration (años)</text>`);
 }
 function chipsSec(sectores){
@@ -370,7 +373,7 @@ function curvaEmisor(){
   const dmax = Math.max(...P.map(r=>r.dm));
   const R = SEG==="hd" ? (D.ref||[]).filter(r => /^(GD|AL)/.test(r.tk) && r.ytm!=null && r.dm!=null && r.dm<=dmax+1.5 && enDur(r)) : [];
   const all = P.concat(R);
-  const W=1000,H=420,pl=50,pr=96,pt=24,pb=34;
+  const W=1000,H=360,pl=50,pr=96,pt=24,pb=34;
   const xmax = Math.max(...all.map(r=>r.dm))<=0.95 ? Math.ceil((Math.max(...all.map(r=>r.dm))+0.05)*10)/10 : Math.max(1, Math.ceil(Math.max(...all.map(r=>r.dm))+0.3));
   let ymin = Math.floor(Math.min(...all.map(r=>r.ytm))-0.5), ymax = Math.ceil(Math.max(...all.map(r=>r.ytm))+0.5);
   if(ymax-ymin<3){ const m=(ymax+ymin)/2; ymin=Math.floor(m-1.5); ymax=Math.ceil(m+1.5); }
@@ -429,7 +432,7 @@ function curva(){
   const R = SEG==="hd" ? (D.ref||[]).filter(r => /^(GD|AL|AE)/.test(r.tk) && r.ytm!=null && r.dm!=null && enDur(r)) : [];
   const all = P.concat(R);
   if(!all.length){ svg.innerHTML=""; $("n-curva").textContent="Sin datos para este filtro."; return; }
-  const W=1000,H=420,pl=50,pr=20,pt=14,pb=34;
+  const W=1000,H=360,pl=50,pr=20,pt=14,pb=34;
   const xmax = DUR && Math.max(...all.map(r=>r.dm))<=1 ? Math.min(1, Math.ceil((Math.max(...all.map(r=>r.dm))+0.03)*10)/10) : Math.ceil(Math.max(...all.map(r=>r.dm))+0.2), ymin = Math.floor(Math.min(...all.map(r=>r.ytm))-0.5), ymax = Math.ceil(Math.max(...all.map(r=>r.ytm))+0.5);
   const X = v => pl + v/xmax*(W-pl-pr), Y = v => pt + (ymax-v)/(ymax-ymin)*(H-pt-pb);
   let g = "";
@@ -475,7 +478,9 @@ const COLS = [
   {k:"ley", t:"Ley / pago", f:r=>`<span class="ley ${r.ley==="NY"?"ny":"ar"}">${r.ley==="NY"?"NY":"ARG"}</span> <small>${esc(r.mp||"")}</small>`, solo:"hd"},
   {k:"cup", t:"Cupón", f:r=> r.idx ? `${esc(r.idx)} + ${nf((r.mg||0)*100)}%` : r.est==="Cupon Cero" ? "Cero" : pct((r.cup||0)*100)},
   {k:"fv", t:"Vence", f:r=>ddmmaa(r.fv)},
-  {k:"px", t:"Precio", f:precioTxt},
+  {k:"px", t:"Precio dirty", f:precioTxt},
+  {k:"pxl", t:"Precio clean", f:r=> r.pxl==null ? "—" : (SEG==="ars"?"$ ":"US$ ")+nf(r.pxl)},
+  {k:"ai", t:"Cupón corrido", f:r=> r.ai==null ? "—" : nf(r.ai)},
   {k:"pxd", t:"Var.", f:r=>signo(r.pxd)},
   {k:"ytm", t:"TIR", f:r=>`<b>${pct(r.ytm)}</b>`},
   {k:"dytm", t:"Var. TIR", f:r=>pb(r.dytm)},
