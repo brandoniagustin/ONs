@@ -69,6 +69,24 @@
 </style>
 <style>
   .kpis{grid-template-columns:repeat(5,minmax(0,1fr))}
+  #svg-curva .ref{fill:var(--txt);font-size:12.5px}
+  /* emisoras por calificación */
+  #cal-emis:empty{display:none}
+  #cal-emis{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+  .ce-tit{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin-bottom:8px}
+  .ce-tit span{text-transform:none;letter-spacing:0}
+  .ce-x{background:none;border:0;color:var(--txt);cursor:pointer;font:inherit;padding:0;text-decoration:underline}
+  .ce-f{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;align-items:start;padding:6px 0;border-bottom:1px dashed var(--row)}
+  .ce-f:last-child{border-bottom:0}
+  .ce-g{font-weight:700;font-size:13px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-top:3px}
+  .ce-g i{width:9px;height:9px;border-radius:50%;display:inline-block}
+  .ce-g small{color:var(--mut);font-weight:400;font-size:11px;width:100%;padding-left:15px}
+  .ce-l{display:flex;flex-wrap:wrap;gap:5px}
+  .ce-e{background:var(--row);border:1px solid var(--line);color:var(--txt);border-radius:999px;padding:3px 9px;font-size:12px;cursor:pointer;white-space:nowrap}
+  .ce-e b{opacity:.55;font-weight:700}
+  .ce-e:hover{border-color:var(--mut)}
+  .ce-e.on{background:var(--txt);color:var(--bg)}
+  @media (max-width:640px){ .ce-f{grid-template-columns:minmax(0,1fr)} .ce-g small{width:auto;padding-left:4px} }
   /* empresas elegidas para comparar */
   .emi{flex-wrap:wrap}
   #emi-sel{display:flex;flex-wrap:wrap;gap:6px}
@@ -247,7 +265,7 @@
       <div class="chips" id="ch-dur"></div>
       <div class="chips" id="ch-agr"></div>
       <div class="graf" id="g-curva"><svg id="svg-curva" viewBox="0 0 1000 360"></svg><div class="tip" id="tip-curva"></div></div>
-      <p class="nota" id="n-curva"></p>
+      <p class="nota" id="n-curva"></p><div id="cal-emis"></div>
     </section>
   </div>
 
@@ -305,7 +323,7 @@ const titulo = s => String(s||"").toLowerCase().replace(/(^|[\s.(/-])([a-záéí
   .replace(/\b(S\.?a\.?u?\.?|S\.?r\.?l\.?|S\.?l\.?)(?=\s|$|,)/gi, m=>m.toUpperCase()).replace(/\b(De|Del|Y|La|Las|Los|El|En|Para)\b/g, m=>m.toLowerCase())
   .replace(/\b(Ypf|Aes|Ypf|Msu|Cgc|Irsa|Bbva|Hsbc|Icbc|Ssa|Tgs|Tgn|Bst|Cnv)\b/g, m=>m.toUpperCase());
 
-let PAGD = 30, D = null, SEG = "hd", SEC = "", EMIS = [], LEYC = "", MPC = "", DUR = "", AGR = "", CALOFF = new Set(), ORDEN = {k:"volt", dir:-1};
+let PAGD = 30, D = null, SEG = "hd", SEC = "", EMIS = [], LEYC = "", MPC = "", DUR = "", AGR = "", CALEMI = "", CALOFF = new Set(), ORDEN = {k:"volt", dir:-1};
 const SEGS = { hd:["hd"], dl:["dlz","dlf"], ars:["ars"] };
 const NOMBRE = { hd:"ONs en dólares", dl:"ONs dollar linked", ars:"ONs en pesos" };
 const BAJ = {
@@ -439,13 +457,27 @@ function chipsAgr(){
   $("ch-agr").querySelectorAll("button[data-a]").forEach(b => b.onclick = () => { AGR = b.dataset.a; chipsAgr(); curva(); });
   $("ch-agr").querySelectorAll("button[data-g]").forEach(b => b.onclick = () => { const g=b.dataset.g; CALOFF.has(g)?CALOFF.delete(g):CALOFF.add(g); chipsAgr(); curva(); });
 }
+// por calificación: qué emisoras hay en cada grupo (tocando una se resaltan sus ONs en el gráfico)
+function calEmisoras(P){
+  const box = $("cal-emis");
+  if(!P){ box.innerHTML = ""; CALEMI = ""; return; }
+  if(CALEMI && !P.some(r=>r.em===CALEMI)) CALEMI = "";
+  const filasG = CALG.map(gq => { const Q = P.filter(r=>r.calg===gq); if(!Q.length) return "";
+    const m = {}; Q.forEach(r => { const o = m[r.em] || (m[r.em] = {n:0, v:0, nota:r.cal?r.cal.nota:""}); o.n++; o.v += r.volt||0; });
+    const L = Object.keys(m).sort((a,b)=>m[b].v-m[a].v);
+    return `<div class="ce-f"><span class="ce-g" style="color:${CALCOL[gq]}"><i style="background:${CALCOL[gq]}"></i>${gq}<small>${L.length} ${L.length===1?"emisora":"emisoras"} · ${Q.length} ONs</small></span><span class="ce-l">`
+      + L.map(e => `<button class="ce-e${e===CALEMI?" on":""}" data-e="${esc(e)}" title="${esc(titulo(e))}${m[e].nota?" · "+esc(m[e].nota):""}">${esc(corto(e))} <b>${m[e].n}</b></button>`).join("") + `</span></div>`; }).join("");
+  box.innerHTML = `<div class="ce-tit">Emisoras por calificación <span>· tocá una para ver sus ONs en el gráfico${CALEMI?' · <button class="ce-x">ver todas</button>':""}</span></div>` + filasG;
+  box.querySelectorAll(".ce-e").forEach(b => b.onclick = () => { CALEMI = CALEMI===b.dataset.e ? "" : b.dataset.e; curva(); });
+  const x = box.querySelector(".ce-x"); if(x) x.onclick = () => { CALEMI = ""; curva(); };
+}
 // texto de las fuentes de una calificación: FIX, Moody's (con la fecha si es la foto del listado) y aviso de colocación
 const calFuentes = (c, b=x=>x) => [c.fix ? "FIX "+b(c.fix.txt) : "", c.moodys ? "Moody's "+b(c.moodys.txt)+(c.moodys.foto ? " (listado al "+ddmm(c.moodys.foto)+")" : "") : "",
   c.aviso ? "aviso de colocación del "+ddmm(c.aviso.fecha)+": "+b(c.aviso.txt) : ""].filter(Boolean).join(" · ");
 const calTxt = r => !r.cal ? "Sin calificación" : r.cal.nota + " · " + calFuentes(r.cal);
 function chipsSec(sectores){
   $("ch-sec").innerHTML = ['<button class="chip on" data-s="">Todos</button>'].concat(sectores.map(s=>`<button class="chip" data-s="${esc(s)}">${esc(s)}</button>`)).join("")
-    + (SEG==="hd" ? '<span class="sep"></span><span class="leyenda"><i style="background:'+COL.ARG+'"></i>Ley argentina <i style="background:'+COL.NY+'"></i>Ley NY</span>' : "");
+    ;   // la referencia de colores (ley argentina / NY) va dentro del gráfico
   $("ch-sec").querySelectorAll("button").forEach(b => b.onclick = () => { SEC=b.dataset.s; if(EMIS.length){ EMIS=[]; emisores(filas()); } $("ch-sec").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); curva(); });
 }
 // lista de empresas del segmento para el selector (con cuántas ONs tiene cada una)
@@ -539,7 +571,7 @@ function curvaEmisor(){
 }
 
 function curva(){
-  if(EMIS.length) return curvaEmisor();
+  if(EMIS.length){ $("cal-emis").innerHTML = ""; return curvaEmisor(); }
   const tramo = (DUR==="rango" ? " · duration " + $("rg-txt").textContent : DUR ? " · " + DURS.find(x=>x[0]===DUR)[1].toLowerCase() : "")
     + (LEYC ? " · ley " + (LEYC==="NY"?"NY":"argentina") : "") + (MPC ? " · pagan en " + (MPC==="CCL"?"cable":"MEP") : "");
   $("t-curva").textContent = "Curva de " + NOMBRE[SEG] + tramo;
@@ -587,13 +619,26 @@ function curva(){
   const maxv = Math.max(1, ...P.map(r=>r.volt||0));
   R.forEach((r,i) => { const x=X(r.dm), y=Y(r.ytm); g += `<path data-r="${i}" d="M${x} ${y-7}L${x+7} ${y}L${x} ${y+7}L${x-7} ${y}Z" fill="none" stroke="var(--mut)" stroke-width="1.6"/><text x="${x+9}" y="${y+4}" class="ax">${esc(r.tk)}</text>`; });
   P.forEach((r,i) => { const rad = 4 + 6*Math.sqrt((r.volt||0)/maxv);
+    const atenua = porCal && CALEMI && r.em!==CALEMI;
     const c = porCal ? CALCOL[r.calg] : SEG==="hd" ? (COL[r.ley]||COL.ARG) : SEG==="dl" ? (r.seg==="dlz"?"#c99cf2":"#e9cf98") : "#5fd395";
-    g += `<circle data-p="${i}" cx="${X(r.dm).toFixed(1)}" cy="${Y(r.ytm).toFixed(1)}" r="${rad.toFixed(1)}" fill="${c}" fill-opacity="${porCal?".6":".75"}" stroke="var(--bg)" stroke-width="1"/>`; });
+    g += `<circle data-p="${i}" cx="${X(r.dm).toFixed(1)}" cy="${Y(r.ytm).toFixed(1)}" r="${rad.toFixed(1)}" fill="${c}" fill-opacity="${atenua?".12":porCal?(CALEMI?".95":".6"):".75"}" stroke="${porCal&&CALEMI&&!atenua?"#fff":"var(--bg)"}" stroke-width="${porCal&&CALEMI&&!atenua?1.6:1}"/>`; });
+  // empresa elegida en la lista de emisoras: sus ONs con el ticker
+  if(porCal && CALEMI) P.forEach(r => { if(r.em!==CALEMI) return;
+    g += `<text x="${X(r.dm).toFixed(1)}" y="${(Y(r.ytm)-11).toFixed(1)}" text-anchor="middle" class="et" stroke="var(--panel)" stroke-width="3" paint-order="stroke">${esc(r.tk)}</text>`; });
+  // referencia de colores dentro del gráfico, arriba a la derecha
+  if(!porCal && SEG!=="ars"){
+    const ref = SEG==="hd" ? [[COL.ARG,"Ley argentina"],[COL.NY,"Ley NY"]] : [["#e9cf98","Tasa fija"],["#c99cf2","Cupón cero"]];
+    const anchoRef = 26 + ref.reduce((t,[,n]) => t + n.length*7.2 + 26, 0), x0 = W-pr-anchoRef, y0 = pt+2;
+    g += `<rect x="${x0}" y="${y0}" width="${anchoRef}" height="24" rx="12" fill="var(--panel)" fill-opacity=".85" stroke="var(--line)"/>`;
+    let xx = x0 + 16;
+    ref.forEach(([c,n]) => { g += `<circle cx="${xx}" cy="${y0+12}" r="5" fill="${c}"/><text x="${xx+10}" y="${y0+16}" class="ax ref">${n}</text>`; xx += n.length*7.2 + 26; });
+  }
   // nombres de las curvas: si dos quedan encimados se separan
   etq.sort((a,b)=>a[1]-b[1]).forEach((e,i,A) => { if(i && e[1]-A[i-1][1] < 15) e[1] = A[i-1][1] + 15;
     g += `<text x="${Math.min(e[0], W-pr-70).toFixed(1)}" y="${e[1].toFixed(1)}" class="et2" fill="${CALCOL[e[2]]}" stroke="var(--panel)" stroke-width="3" paint-order="stroke">${e[2]}</text>`; });
   svg.innerHTML = g;
-  $("n-curva").textContent = `${P.length} ONs` + (fuera?` · ${fuera} con TIR extrema quedan fuera de la escala`:"") + ". El tamaño de cada punto es el volumen del día; " + (porCal ? "cada línea es la curva ajustada de un grupo de calificación (con 4 ONs o más). Calificación del emisor, la más baja entre FIX SCR y Moody's Local; si no tiene, la de su último aviso de colocación." : "la línea punteada es la tendencia." + (SEG==="dl"?" Violeta: cupón cero; dorado: tasa fija.":""));
+  calEmisoras(porCal ? P : null);
+  $("n-curva").textContent = `${P.length} ONs` + (fuera?` · ${fuera} con TIR extrema quedan fuera de la escala`:"") + ". El tamaño de cada punto es el volumen del día; " + (porCal ? "cada línea es la curva ajustada de un grupo de calificación (con 4 ONs o más). Calificación del emisor, la más baja entre FIX SCR y Moody's Local; si no tiene, la de su último aviso de colocación." : "la línea punteada es la tendencia." + "");
   const mostrar = (e, html) => { const b=svg.parentElement.getBoundingClientRect(); tip.innerHTML=html; tip.style.display="block";
     let x=e.clientX-b.left+14, y=e.clientY-b.top+14; if(x+tip.offsetWidth>b.width) x-=tip.offsetWidth+28; tip.style.left=x+"px"; tip.style.top=y+"px"; };
   svg.onmousemove = e => { const t=e.target;
