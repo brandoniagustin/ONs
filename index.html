@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<script>(function(){var t="noche";try{t=localStorage.getItem("tema")||"noche"}catch(e){}var r=document.documentElement;r.setAttribute("data-tema",t);r.setAttribute("data-theme",t==="dia"?"light":"dark")})()</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Obligaciones negociables · @brandoniagustin</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="description" content="Todas las ONs del mercado: en dólares, dollar linked y en pesos, con TIR, duration, curva y flujo de fondos. Gratis.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_AR">
+<meta property="og:site_name" content="Mercado Argy · @brandoniagustin">
+<meta property="og:title" content="Obligaciones negociables · Mercado Argy">
+<meta property="og:description" content="Todas las ONs del mercado: en dólares, dollar linked y en pesos, con TIR, duration, curva y flujo de fondos. Gratis.">
+<meta property="og:url" content="https://brandoniagustin.github.io/ONs/">
+<meta property="og:image" content="https://brandoniagustin.github.io/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Obligaciones negociables · Mercado Argy">
+<meta name="twitter:description" content="Todas las ONs del mercado: en dólares, dollar linked y en pesos, con TIR, duration, curva y flujo de fondos. Gratis.">
+<meta name="twitter:image" content="https://brandoniagustin.github.io/og-image.jpg">
+
+<style>
+  :root{--bg:#0d1117;--panel:#151b23;--panel2:#1b222c;--line:#2a333f;--txt:#e6edf3;--mut:#8b97a6;--up:#2fbf71;--down:#f0616d;--acc:#d6a84b}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+  main{padding:20px 28px 10px;display:flex;flex-direction:column;gap:18px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 20px}
+  .card h2{margin:0 0 4px;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--mut);font-weight:700}
+  .card .bajada{color:var(--mut);font-size:12.5px;margin:0 0 12px}
+  .up{color:var(--up)} .down{color:var(--down)} .flat{color:var(--mut)}
+  .kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px 10px;display:flex;flex-direction:column;gap:2px;min-width:0}
+  .kpi .n{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--txt)}
+  .kpi .s{font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .kpi .v{font-size:26px;font-weight:800;margin-top:6px}
+  .kpi .d{font-size:12px;color:var(--mut);display:flex;justify-content:space-between;gap:6px}
+  .kpi svg{width:100%;height:34px;display:block;margin-top:6px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
+  .chip{font:inherit;font-size:12.5px;padding:4px 11px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mut);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+  .chip i{width:9px;height:9px;border-radius:50%;display:inline-block}
+  .chip.on{color:var(--txt);border-color:var(--line2);background:var(--chip)}
+  .chip.per.on{background:var(--acc);color:#0b1220;border-color:var(--acc)}
+  .sep{flex:1}
+  .graf{position:relative}
+  .graf svg{width:100%;height:auto;display:block}
+  .tip{position:absolute;pointer-events:none;background:var(--tip);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:12px;white-space:nowrap;display:none;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+  .tip b{display:block;margin-bottom:3px}
+  .tip span{display:flex;justify-content:space-between;gap:14px}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th{color:var(--mut);font-weight:600;font-size:12px;text-align:right;padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:7px 10px;border-bottom:1px solid var(--row);text-align:right;white-space:nowrap}
+  th:first-child,td:first-child{text-align:left}
+  td:first-child{white-space:normal}
+  td small{color:var(--mut)}
+  tr.grupo td{color:var(--acc);font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding-top:14px;border-bottom:1px solid var(--line)}
+  tbody tr:not(.grupo):hover td{background:var(--hover)}
+  .scroll{overflow-x:auto}
+  .grid2{display:grid;grid-template-columns:1.6fr 1fr;gap:18px;align-items:start}
+  .vacio{color:var(--mut);font-size:13px;padding:12px 0}
+  footer{color:var(--mut);font-size:12px;padding:6px 28px 28px;line-height:1.6}
+  footer .disc{margin-top:6px}
+  @media (max-width:1300px){ .kpis{grid-template-columns:repeat(3,minmax(0,1fr))} }
+  @media (max-width:1000px){ main{padding:16px} .grid2{grid-template-columns:1fr} footer{padding:6px 16px 24px} }
+  @media (max-width:620px){ .kpis{grid-template-columns:repeat(2,minmax(0,1fr))} .kpi .v{font-size:22px} }
+</style>
+<style>
+  .kpis{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .grid2b{display:grid;grid-template-columns:1.45fr 1fr;gap:18px;align-items:start}
+  .ley{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px}
+  .ley.ny{background:var(--tint-usd);color:var(--t-blue2)} .ley.ar{background:var(--tint-dl);color:var(--t-gold)}
+  .nota{color:var(--mut);font-size:12px;margin-top:8px;line-height:1.5}
+  .solapas{display:flex;gap:8px;margin-bottom:-4px;flex-wrap:wrap}
+  .solapas button{font:inherit;font-size:13.5px;font-weight:600;padding:7px 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mut);cursor:pointer}
+  .solapas button.on{color:var(--txt);border-color:var(--acc);background:var(--chip)}
+  .ax{fill:var(--mut);font-size:12px}
+  .leyenda{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--mut)}
+  .leyenda i{width:9px;height:9px;border-radius:50%;display:inline-block;margin-left:6px}
+  .leyenda i.rombo{border-radius:0;transform:rotate(45deg);border:1.5px solid var(--mut);width:8px;height:8px}
+  .filtros{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+  .filtros input[type=search],.filtros select{font:inherit;font-size:13px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--txt)}
+  .filtros input[type=search]{min-width:240px;flex:1;max-width:360px}
+  .filtros .chk{font-size:13px;color:var(--mut);display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+  table.ordenable th{cursor:pointer;user-select:none} table.ordenable th.ord{color:var(--txt)}
+  th.iz,td.iz{text-align:left}
+  #tabla tbody tr,#t-top tbody tr{cursor:pointer}
+  #tabla td small,#t-top td small{color:var(--mut)}
+  .ficha-fondo{position:fixed;inset:0;background:rgba(5,8,12,.62);z-index:100;display:flex;justify-content:center;align-items:flex-start;padding:5vh 16px;overflow-y:auto}
+  .ficha-fondo[hidden]{display:none}
+  .ficha{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px 24px;width:min(760px,100%);box-shadow:0 20px 60px rgba(0,0,0,.45)}
+  .ficha .cerrar{position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);color:var(--txt);font-size:15px;cursor:pointer}
+  .f-tit{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding-right:40px}
+  .f-tk{font-size:26px;font-weight:900}
+  .f-sub{color:var(--mut);font-size:12.5px;margin:4px 0 14px}
+  .f-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+  .f-kpis div,.f-grid div{background:var(--panel2);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;min-width:0}
+  .f-kpis span,.f-grid span{color:var(--mut);font-size:11.5px}
+  .f-kpis b{font-size:19px}
+  .f-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .f-grid b{font-size:13.5px;font-weight:600}
+  .ficha h3{font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:18px 0 8px}
+  .ficha h3 small{text-transform:none;letter-spacing:0;font-weight:400}
+  .f-spark{display:flex;align-items:center;gap:14px} .f-spark svg{width:60%;height:40px}
+  .f-spark span{font-size:13px;color:var(--mut)} .f-spark b{color:var(--txt)}
+  .f-t{font-size:13px} .f-flujo{max-height:300px;overflow-y:auto}
+  .f-t tr.tot td{font-weight:700;border-top:1px solid var(--line)}
+  body.con-ficha{overflow:hidden}
+  @media (max-width:1300px){ .kpis{grid-template-columns:repeat(3,minmax(0,1fr))} }
+  @media (max-width:1000px){ .grid2b{grid-template-columns:1fr} }
+  @media (max-width:620px){ .kpis{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  @media (max-width:620px){ .kpis .kpi .v{font-size:22px;white-space:nowrap} .kpis .kpi:last-child:nth-child(odd){grid-column:1/-1} #t-top small{display:none} #t-top th,#t-top td{padding-left:4px;padding-right:4px;font-size:12.5px;white-space:nowrap} #buscar{flex:1 1 100%;width:100%} }
+  @media (max-width:700px){ .f-kpis{grid-template-columns:repeat(2,minmax(0,1fr))} .f-grid{grid-template-columns:repeat(2,minmax(0,1fr))} .ficha{padding:18px 16px} .filtros input[type=search]{min-width:0;max-width:none;width:100%} }
+</style>
+<style id="tema-dia-noche">
+:root{--line2:#3a4656;--row:#212935;--hover:#18202a;--track:#1f2731;--deep:#111720;--hi:#fff;--txt2:#c9d1d9;--tip:#0d1117f2;--soft:#ffffff0d;--chip:#232b36;
+ --tint-up:#1f3a2b;--tint-down:#3a1f24;--tint-usd:#123a3c;--tint-dl:#3a3018;--t-gold:#e9cf98;--t-up2:#5fd395;--t-blue2:#8fb0f5;--t-red2:#e58b89;color-scheme:dark}
+:root[data-tema=dia]{--bg:#f4f6f9;--panel:#ffffff;--panel2:#eef1f5;--line:#d9dee5;--txt:#1b2129;--mut:#5d6878;--up:#15803d;--down:#c62f3a;--acc:#b7861b;
+ --line2:#c3cad3;--row:#e6e9ee;--hover:#f0f3f7;--track:#e4e8ee;--deep:#f7f9fb;--hi:#0f1720;--txt2:#38424f;--tip:#fffffff5;--soft:#0000000a;--chip:#e9edf2;
+ --tint-up:#dcf3e4;--tint-down:#fbe1e3;--tint-usd:#d8f1f2;--tint-dl:#f6ecd2;--t-gold:#8a6414;--t-up2:#15803d;--t-blue2:#2f5fd0;--t-red2:#b4232f;color-scheme:light}
+:root[data-tema=dia] body{background:var(--bg);color:var(--txt)}
+:root[data-tema=dia] [style*="box-shadow"],:root[data-tema=dia] .tip{box-shadow:0 6px 24px rgba(20,30,45,.14)!important}
+[stroke="var(--line2)"]{stroke:var(--line2)}[stroke="var(--mut)"]{stroke:var(--mut)}[stroke="var(--row)"]{stroke:var(--row)}
+
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@1,600&family=Inter:wght@300;900&display=swap" rel="stylesheet">
+<style id="cabecera-argy">
+/* cabecera común del sitio (mismo estilo que FCI) */
+:root{--acab-hi:#fff;--acab-mut:#8b97a6;--acab-txt:#e6edf3;--acab-line:#2a333f;--acab-cel:#74acdf;--acab-sombra:0 2px 10px rgba(13,17,23,.85),0 0 2px rgba(13,17,23,.9)}
+:root[data-tema=dia]{--acab-hi:#0f1720;--acab-mut:#5d6878;--acab-txt:#1b2129;--acab-line:#d9dee5;--acab-cel:#3f7fbf;--acab-sombra:none}
+.acab{position:relative;padding:12px 28px 10px;border-bottom:1px solid var(--acab-line);text-align:center;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background:radial-gradient(ellipse at 50% 0%,rgba(116,172,223,.14),transparent 65%)}
+:root[data-tema=dia] .acab{background:radial-gradient(ellipse at 50% 0%,rgba(116,172,223,.22),transparent 65%)}
+.acab .acab-tit,.acab .acab-der{position:relative;z-index:1}
+.acab-tit{display:flex;flex-direction:column;align-items:center}
+.acab h1.acab-h,.acab-tit h1.acab-h{margin:0;padding:0;display:flex;flex-direction:column;align-items:center;font-weight:400;font-size:inherit;line-height:normal;letter-spacing:normal;text-transform:none;gap:0;border:0;background:none}
+.acab-h .t-k{font-family:"Crimson Text",Georgia,serif;font-style:italic;font-weight:600;font-size:18px;color:var(--acab-cel);letter-spacing:.02em;text-shadow:var(--acab-sombra)}
+.acab-h .t-m{font-family:Inter,system-ui,sans-serif;font-weight:900;font-size:34px;letter-spacing:-.01em;line-height:1.05;color:var(--acab-hi);text-shadow:var(--acab-sombra)}
+.acab-h .t-s{font-family:Inter,system-ui,sans-serif;font-weight:300;font-size:15px;letter-spacing:.5em;margin:4px 0 0 .5em;color:var(--acab-cel);text-shadow:var(--acab-sombra)}
+.acab-bandera{display:flex;width:120px;height:4px;margin-top:8px;border-radius:3px;overflow:hidden}
+.acab-bandera b{flex:1;background:#74acdf} .acab-bandera b:nth-child(2){background:#fff}
+:root[data-tema=dia] .acab-bandera b:nth-child(2){background:#e6eaf0}
+.acab-der{color:var(--acab-mut);font-size:12.5px;text-align:right;position:absolute;right:28px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.acab-der b{color:var(--acab-txt)}
+@media (max-width:1000px){ .acab{padding:8px 16px 6px} .acab-h .t-m{font-size:22px} .acab-h .t-s{font-size:11px;letter-spacing:.35em} .acab-h .t-k{font-size:14px} .acab-bandera{margin-top:5px}
+  .acab-der{position:static;transform:none;align-items:center;text-align:center;margin-top:6px} }
+</style>
+
+<style>.aviso-legal{margin:12px auto 0;padding-top:10px;border-top:1px solid rgba(128,128,128,.28);text-align:center;font-size:12px;line-height:1.6;max-width:980px}.aviso-legal b{font-weight:600}</style>
+<style>.leyenda-autor{margin:4px 0 0;text-align:center;font-size:12px;font-style:italic;opacity:.72;line-height:1.5}.leyenda-autor span{white-space:nowrap}</style>
+</head>
+<body>
+<div class="acab">
+  <div class="acab-tit"><h1 class="acab-h"><span class="t-k">Mercado Argy</span><span class="t-m">OBLIGACIONES NEGOCIABLES</span><span class="t-s">DEUDA CORPORATIVA</span></h1><i class="acab-bandera"><b></b><b></b><b></b></i><p class="leyenda-autor">La información es de carácter informativo y no constituye una recomendación de inversión. · <span>Autor: @brandoniagustin</span></p></div>
+  <div class="acab-der"><span>Datos al <b id="hora">—</b></span><span>Tablero de renta fija de BYMA · ONs en dólares, dollar linked y pesos</span></div>
+</div>
+
+<main>
+  <div class="solapas" id="solapas"><button data-s="hd" class="on">US$ · Dólares</button><button data-s="dl">Dollar linked</button><button data-s="ars">$ · Pesos</button></div>
+
+  <div class="kpis" id="kpis"><div class="vacio">Cargando el cierre de BYMA…</div></div>
+
+  <div class="grid2b">
+    <section class="card">
+      <h2 id="t-curva">Curva de ONs</h2>
+      <p class="bajada" id="b-curva">TIR contra duration modificada de cada ON. Pasá el mouse o tocá un punto.</p>
+      <div class="chips" id="ch-sec"></div>
+      <div class="graf" id="g-curva"><svg id="svg-curva" viewBox="0 0 1000 420"></svg><div class="tip" id="tip-curva"></div></div>
+      <p class="nota" id="n-curva"></p>
+    </section>
+    <section class="card">
+      <h2>Más operadas</h2>
+      <p class="bajada">Las 10 ONs con más volumen del día, sumando las especies en pesos, MEP y cable.</p>
+      <div class="scroll"><table id="t-top"></table></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2 id="t-tabla">Todas las ONs</h2>
+    <p class="bajada" id="b-tabla"></p>
+    <div class="filtros">
+      <input type="search" id="buscar" placeholder="Buscar por ticker o empresa">
+      <select id="f-sec"><option value="">Todos los sectores</option></select>
+      <select id="f-ley"><option value="">Todas las leyes</option><option value="ARG">Ley argentina</option><option value="NY">Ley Nueva York</option></select>
+      <select id="f-mp"><option value="">MEP y cable</option><option value="MEP">Pagan en MEP</option><option value="CCL">Pagan en cable</option></select>
+      <label class="chk"><input type="checkbox" id="f-vol"> Solo las que operaron</label>
+    </div>
+    <div class="scroll"><table id="tabla" class="ordenable"></table></div>
+    <p class="nota">Tocá una fila para ver la ficha con el flujo de fondos. Precio por cada 100 de valor nominal. TIR, duration y paridad publicadas por BYMA al cierre, con liquidación a 24 hs.</p>
+  </section>
+</main>
+
+<div class="ficha-fondo" id="ficha-fondo" hidden>
+  <div class="ficha" id="ficha" role="dialog" aria-modal="true"></div>
+</div>
+
+<footer>
+  Fuente: Tablero de Renta Fija de BYMA (cierre del día): datos de emisión, flujo de fondos, precio, TIR, duration modificada, paridad y volumen de cada ON, con liquidación a 24 hs. Se actualiza cada día hábil después del cierre. La línea de tendencia de la curva es cálculo propio.
+  <div class="aviso-legal">La información es de carácter informativo y no constituye una recomendación de inversión.<br>Informe elaborado por <b>Agustín Brandoni</b>, Contador Público, Magíster en Finanzas e idóneo en mercado de capitales, en base a información pública de BYMA.</div>
+</footer>
+
+<script>
+// ---------- ONs: datos del Tablero de Renta Fija de BYMA (cierre), guardados por el bot en data/ons.json
+const $ = id => document.getElementById(id);
+const nf = (v, d=2) => v==null || isNaN(v) ? "—" : Number(v).toLocaleString("es-AR",{minimumFractionDigits:d, maximumFractionDigits:d});
+const pct = (v, d=2) => v==null || isNaN(v) ? "—" : nf(v,d)+"%";
+const signo = (v, d=2, suf="%") => v==null || isNaN(v) ? '<span class="flat">—</span>' : `<span class="${v>0?"up":v<0?"down":"flat"}">${v>0?"▲":v<0?"▼":"■"} ${nf(Math.abs(v),d)}${suf}</span>`;
+const pb = v => v==null || isNaN(v) ? '<span class="flat">—</span>' : `<span class="${v<0?"up":v>0?"down":"flat"}">${v>0?"+":""}${nf(v,0)} pb</span>`;
+const ddmm = f => f ? f.slice(8,10)+"/"+f.slice(5,7) : "";
+const ddmmaa = f => f ? f.slice(8,10)+"/"+f.slice(5,7)+"/"+f.slice(2,4) : "";
+const millones = v => v==null ? "—" : v>=1e9 ? nf(v/1e9,1)+" mil M" : nf(v/1e6, v<1e7?1:0)+" M";
+const esc = s => String(s??"").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const titulo = s => String(s||"").toLowerCase().replace(/(^|[\s.(/-])([a-záéíóúñ])/g,(m,a,b)=>a+b.toUpperCase())
+  .replace(/\b(S\.?a\.?u?\.?|S\.?r\.?l\.?|S\.?l\.?)(?=\s|$|,)/gi, m=>m.toUpperCase()).replace(/\b(De|Del|Y|La|Las|Los|El|En|Para)\b/g, m=>m.toLowerCase())
+  .replace(/\b(Ypf|Aes|Ypf|Msu|Cgc|Irsa|Bbva|Hsbc|Icbc|Ssa|Tgs|Tgn|Bst|Cnv)\b/g, m=>m.toUpperCase());
+
+let D = null, SEG = "hd", SEC = "", ORDEN = {k:"volt", dir:-1};
+const SEGS = { hd:["hd"], dl:["dlz","dlf"], ars:["ars"] };
+const NOMBRE = { hd:"ONs en dólares", dl:"ONs dollar linked", ars:"ONs en pesos" };
+const BAJ = {
+  hd: "Hard dollar: pagan renta y amortización en dólares (MEP o cable). Precio en US$ por cada 100 de valor nominal.",
+  dl: "Dollar linked: se suscriben y pagan en pesos al tipo de cambio oficial (A3500). Precio expresado en US$.",
+  ars: "En pesos: tasa variable (TAMAR o BADLAR más un margen). Precio en pesos por cada 100 de valor nominal."
+};
+
+function volTotal(r){ // volumen del día en pesos sumando la especie en pesos y sus especies D y C
+  let v = r.vol || 0;
+  for(const e of (D.espPor[r.tk]||[])) v += e.vol || 0;
+  return v;
+}
+function filas(){ return D.rows.filter(r => SEGS[SEG].includes(r.seg)); }
+
+async function iniciar(){
+  try { D = await fetch("data/ons.json?v="+Date.now(), {cache:"no-store"}).then(r=>r.json()); }
+  catch(e){ $("kpis").innerHTML = '<div class="vacio">No se pudo cargar el cierre de las ONs. Probá de nuevo en un rato.</div>'; return; }
+  D.espPor = {}; (D.esp||[]).forEach(e => (D.espPor[e.base] ||= []).push(e));
+  D.rows.forEach(r => r.volt = null);
+  D.rows.forEach(r => r.volt = volTotal(r));
+  $("hora").textContent = "cierre del " + ddmm(D.fecha);
+  document.querySelectorAll("#solapas button").forEach(b => b.onclick = () => {
+    SEG = b.dataset.s; SEC = ""; document.querySelectorAll("#solapas button").forEach(x => x.classList.toggle("on", x===b));
+    $("f-sec").value = ""; dibujar();
+  });
+  ["buscar","f-sec","f-ley","f-mp","f-vol"].forEach(id => $(id).addEventListener("input", tabla));
+  $("ficha-fondo").addEventListener("click", e => { if(e.target.id==="ficha-fondo") cerrar(); });
+  document.addEventListener("keydown", e => { if(e.key==="Escape") cerrar(); });
+  dibujar();
+  const t = new URLSearchParams(location.search).get("on"); if(t) ficha(t.toUpperCase());
+}
+
+function dibujar(){
+  const F = filas();
+  const sectores = [...new Set(F.map(r=>r.sec).filter(Boolean))].sort();
+  $("f-sec").innerHTML = '<option value="">Todos los sectores</option>' + sectores.map(s=>`<option>${esc(s)}</option>`).join("");
+  $("f-ley").parentElement && ($("f-ley").style.display = SEG==="hd" ? "" : "none");
+  $("f-mp").style.display = SEG==="hd" ? "" : "none";
+  $("t-curva").textContent = "Curva de " + NOMBRE[SEG];
+  $("t-tabla").textContent = "Todas las " + NOMBRE[SEG];
+  $("b-tabla").textContent = BAJ[SEG];
+  kpis(F); chipsSec(sectores); curva(); masOperadas(F); tabla();
+}
+
+// ---------- KPIs
+function spark(v){
+  if(!v || v.length<2) return "";
+  const W=200,H=34, mn=Math.min(...v), mx=Math.max(...v), r=(mx-mn)||1;
+  const d = v.map((x,i)=>`${i?"L":"M"}${(i/(v.length-1)*W).toFixed(1)} ${(H-2-(x-mn)/r*(H-4)).toFixed(1)}`).join("");
+  const col = v[v.length-1] <= v[0] ? "var(--up)" : "var(--down)";
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="${col}" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`;
+}
+function kpis(F){
+  const op = F.filter(r => r.volt > 0);
+  const hk = SEG==="dl" ? "dlf" : SEG, hv = D.hist && D.hist.v ? D.hist.v[hk] : null;
+  const tir = hv && hv.length ? hv[hv.length-1] : null, tir0 = hv && hv.length ? hv[0] : null;
+  const vol = F.reduce((s,r)=>s+(r.volt||0),0);
+  // para las mayores subas y bajas solo cuentan las ONs con volumen de verdad (la mitad más operada), así un precio aislado no distorsiona
+  const vols = op.map(r=>r.volt).sort((a,b)=>a-b), corte = vols.length ? vols[Math.floor(vols.length/2)] : 0;
+  const conVar = F.filter(r => r.pxd!=null && r.volt>0 && r.volt>=corte);
+  const suba = conVar.filter(r=>r.pxd>0).sort((a,b)=>b.pxd-a.pxd)[0], baja = conVar.filter(r=>r.pxd<0).sort((a,b)=>a.pxd-b.pxd)[0];
+  const k = [];
+  k.push(`<div class="kpi"><span class="n">ONs</span><span class="s">${NOMBRE[SEG].replace("ONs ","")}</span><span class="v">${F.length}</span><span class="d"><span>${op.length} operaron el ${ddmm(D.fecha)}</span></span></div>`);
+  k.push(`<div class="kpi"><span class="n">TIR promedio</span><span class="s">${SEG==="dl"?"dollar linked tasa fija":"promedio del segmento · BYMA"}</span><span class="v">${pct(tir)}</span><span class="d"><span>vs hace ${hv?hv.length-1:0} ruedas</span>${tir!=null&&tir0!=null?pb((tir-tir0)*100):""}</span>${spark(hv)}</div>`);
+  k.push(`<div class="kpi"><span class="n">Volumen</span><span class="s">pesos, MEP y cable</span><span class="v">$ ${millones(vol)}</span><span class="d"><span>≈ US$ ${millones(vol/(D.fx&&D.fx.mep||1))}</span></span></div>`);
+  if(suba) k.push(`<div class="kpi"><span class="n">Más subió</span><span class="s" title="entre las más operadas">${esc(titulo(suba.em))}</span><span class="v">${esc(suba.tk)}</span><span class="d"><span>precio</span>${signo(suba.pxd)}</span></div>`);
+  if(baja) k.push(`<div class="kpi"><span class="n">Más bajó</span><span class="s">${esc(titulo(baja.em))}</span><span class="v">${esc(baja.tk)}</span><span class="d"><span>precio</span>${signo(baja.pxd)}</span></div>`);
+  $("kpis").innerHTML = k.join("");
+}
+
+// ---------- curva TIR vs duration
+const COL = { NY:"#8fb0f5", ARG:"#e9cf98" };
+function chipsSec(sectores){
+  $("ch-sec").innerHTML = ['<button class="chip on" data-s="">Todos</button>'].concat(sectores.map(s=>`<button class="chip" data-s="${esc(s)}">${esc(s)}</button>`)).join("")
+    + (SEG==="hd" ? '<span class="sep"></span><span class="leyenda"><i style="background:'+COL.ARG+'"></i>Ley argentina <i style="background:'+COL.NY+'"></i>Ley NY <i class="rombo"></i>Bonos soberanos</span>' : "");
+  $("ch-sec").querySelectorAll("button").forEach(b => b.onclick = () => { SEC=b.dataset.s; $("ch-sec").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); curva(); });
+}
+function curva(){
+  const svg=$("svg-curva"), tip=$("tip-curva");
+  let P = filas().filter(r => r.ytm!=null && r.dm!=null && r.dm>=0.08 && (!SEC || r.sec===SEC));
+  // los extremos (ONs a punto de vencer o sin operaciones) deforman la escala: se dejan afuera del 3% de cada punta
+  const ys = P.map(r=>r.ytm).sort((a,b)=>a-b), q = p => ys[Math.min(ys.length-1, Math.max(0, Math.round(p*(ys.length-1))))];
+  let lo = ys.length ? q(.03) : 0, hi = ys.length ? q(.97) : 10;
+  const fuera = P.filter(r => r.ytm<lo || r.ytm>hi).length;
+  P = P.filter(r => r.ytm>=lo && r.ytm<=hi);
+  const R = SEG==="hd" ? (D.ref||[]).filter(r => /^(GD|AL|AE)/.test(r.tk) && r.ytm!=null && r.dm!=null) : [];
+  const all = P.concat(R);
+  if(!all.length){ svg.innerHTML=""; $("n-curva").textContent="Sin datos para este filtro."; return; }
+  const W=1000,H=420,pl=50,pr=20,pt=14,pb=34;
+  const xmax = Math.ceil(Math.max(...all.map(r=>r.dm))+0.2), ymin = Math.floor(Math.min(...all.map(r=>r.ytm))-0.5), ymax = Math.ceil(Math.max(...all.map(r=>r.ytm))+0.5);
+  const X = v => pl + v/xmax*(W-pl-pr), Y = v => pt + (ymax-v)/(ymax-ymin)*(H-pt-pb);
+  let g = "";
+  const paso = (ymax-ymin)>12 ? 4 : (ymax-ymin)>6 ? 2 : 1;
+  for(let v=Math.ceil(ymin/paso)*paso; v<=ymax; v+=paso) g += `<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--row)"/><text x="${pl-8}" y="${Y(v)+4}" text-anchor="end" class="ax">${v}%</text>`;
+  for(let v=0; v<=xmax; v++) g += `<text x="${X(v)}" y="${H-12}" text-anchor="middle" class="ax">${v}</text>`;
+  g += `<text x="${W-pr}" y="${H-12}" text-anchor="end" class="ax">duration (años)</text>`;
+  // tendencia: ajuste logarítmico de las ONs del filtro
+  if(P.length>5){
+    const xs=P.map(r=>Math.log(r.dm+0.05)), yv=P.map(r=>r.ytm), n=xs.length, mx=xs.reduce((a,b)=>a+b)/n, my=yv.reduce((a,b)=>a+b)/n;
+    const b = xs.reduce((s,x,i)=>s+(x-mx)*(yv[i]-my),0)/(xs.reduce((s,x)=>s+(x-mx)**2,0)||1), a = my-b*mx;
+    let d=""; for(let i=0;i<=40;i++){ const x=0.1+i/40*(xmax-0.1); d+=`${i?"L":"M"}${X(x).toFixed(1)} ${Y(a+b*Math.log(x+0.05)).toFixed(1)}`; }
+    g += `<path d="${d}" fill="none" stroke="var(--mut)" stroke-dasharray="5 5" stroke-width="1.4" opacity=".7"/>`;
+  }
+  const maxv = Math.max(1, ...P.map(r=>r.volt||0));
+  R.forEach((r,i) => { const x=X(r.dm), y=Y(r.ytm); g += `<path data-r="${i}" d="M${x} ${y-7}L${x+7} ${y}L${x} ${y+7}L${x-7} ${y}Z" fill="none" stroke="var(--mut)" stroke-width="1.6"/><text x="${x+9}" y="${y+4}" class="ax">${esc(r.tk)}</text>`; });
+  P.forEach((r,i) => { const rad = 4 + 6*Math.sqrt((r.volt||0)/maxv);
+    const c = SEG==="hd" ? (COL[r.ley]||COL.ARG) : SEG==="dl" ? (r.seg==="dlz"?"#c99cf2":"#e9cf98") : "#5fd395";
+    g += `<circle data-p="${i}" cx="${X(r.dm).toFixed(1)}" cy="${Y(r.ytm).toFixed(1)}" r="${rad.toFixed(1)}" fill="${c}" fill-opacity=".75" stroke="var(--bg)" stroke-width="1"/>`; });
+  svg.innerHTML = g;
+  $("n-curva").textContent = `${P.length} ONs` + (fuera?` · ${fuera} con TIR extrema quedan fuera de la escala`:"") + ". El tamaño de cada punto es el volumen del día; la línea punteada es la tendencia." + (SEG==="dl"?" Violeta: cupón cero; dorado: tasa fija.":"");
+  const mostrar = (e, html) => { const b=svg.parentElement.getBoundingClientRect(); tip.innerHTML=html; tip.style.display="block";
+    let x=e.clientX-b.left+14, y=e.clientY-b.top+14; if(x+tip.offsetWidth>b.width) x-=tip.offsetWidth+28; tip.style.left=x+"px"; tip.style.top=y+"px"; };
+  svg.onmousemove = e => { const t=e.target;
+    if(t.dataset.p!=null){ const r=P[+t.dataset.p]; mostrar(e, `<b>${esc(r.tk)} · ${esc(titulo(r.em))}</b><span>TIR <b>${pct(r.ytm)}</b></span><span>Duration <b>${nf(r.dm)}</b></span><span>Precio <b>${nf(r.px)}</b></span><span>Vence <b>${ddmmaa(r.fv)}</b></span>`); t.style.cursor="pointer"; }
+    else if(t.dataset.r!=null){ const r=R[+t.dataset.r]; mostrar(e, `<b>${esc(r.tk)} · soberano ley ${r.ley==="NY"?"NY":"argentina"}</b><span>TIR <b>${pct(r.ytm)}</b></span><span>Duration <b>${nf(r.dm)}</b></span>`); }
+    else tip.style.display="none"; };
+  svg.onmouseleave = () => tip.style.display="none";
+  svg.onclick = e => { const t=e.target; if(t.dataset.p!=null) ficha(P[+t.dataset.p].tk); };
+}
+
+// ---------- tablas
+function precioTxt(r){ return SEG==="ars" ? "$ "+nf(r.pxa) : "US$ "+nf(r.px); }
+function masOperadas(F){
+  const T = F.filter(r=>r.volt>0).sort((a,b)=>b.volt-a.volt).slice(0,10);
+  $("t-top").innerHTML = T.length ? `<thead><tr><th>ON</th><th>Precio</th><th>Var.</th><th>TIR</th><th>Volumen</th></tr></thead><tbody>` +
+    T.map(r=>`<tr data-tk="${esc(r.tk)}"><td><b>${esc(r.tk)}</b> <small>${esc(titulo(r.em))}</small></td><td>${precioTxt(r)}</td><td>${signo(r.pxd)}</td><td>${pct(r.ytm)}</td><td>$ ${millones(r.volt)}</td></tr>`).join("") + "</tbody>"
+    : '<tbody><tr><td class="vacio">Sin operaciones en el último cierre.</td></tr></tbody>';
+  $("t-top").querySelectorAll("tr[data-tk]").forEach(tr => tr.onclick = () => ficha(tr.dataset.tk));
+}
+const COLS = [
+  {k:"tk", t:"ON", f:r=>`<b>${esc(r.tk)}</b> <small>${esc(r.de||"")}</small>`},
+  {k:"em", t:"Empresa", f:r=>`${esc(titulo(r.em))}<br><small>${esc(r.sec||"")}</small>`, iz:true},
+  {k:"ley", t:"Ley / pago", f:r=>`<span class="ley ${r.ley==="NY"?"ny":"ar"}">${r.ley==="NY"?"NY":"ARG"}</span> <small>${esc(r.mp||"")}</small>`, solo:"hd"},
+  {k:"cup", t:"Cupón", f:r=> r.idx ? `${esc(r.idx)} + ${nf((r.mg||0)*100)}%` : r.est==="Cupon Cero" ? "Cero" : pct((r.cup||0)*100)},
+  {k:"fv", t:"Vence", f:r=>ddmmaa(r.fv)},
+  {k:"px", t:"Precio", f:precioTxt},
+  {k:"pxd", t:"Var.", f:r=>signo(r.pxd)},
+  {k:"ytm", t:"TIR", f:r=>`<b>${pct(r.ytm)}</b>`},
+  {k:"dytm", t:"Var. TIR", f:r=>pb(r.dytm)},
+  {k:"dm", t:"Duration", f:r=>nf(r.dm)},
+  {k:"par", t:"Paridad", f:r=>pct(r.par,1)},
+  {k:"volt", t:"Volumen", f:r=> r.volt ? "$ "+millones(r.volt) : '<span class="flat">—</span>'},
+];
+function tabla(){
+  const q = $("buscar").value.trim().toLowerCase(), sec=$("f-sec").value, ley=$("f-ley").value, mp=$("f-mp").value, soloVol=$("f-vol").checked;
+  const cols = COLS.filter(c => !c.solo || c.solo===SEG);
+  let F = filas().filter(r => (!q || r.tk.toLowerCase().includes(q) || (r.em||"").toLowerCase().includes(q))
+    && (!sec || r.sec===sec) && (SEG!=="hd" || ((!ley || r.ley===ley) && (!mp || r.mp===mp))) && (!soloVol || r.volt>0));
+  const k = ORDEN.k==="px" && SEG==="ars" ? "pxa" : ORDEN.k;
+  F.sort((a,b) => { const x=a[k], y=b[k]; if(x==null && y==null) return 0; if(x==null) return 1; if(y==null) return -1;
+    return (typeof x==="string" ? x.localeCompare(y) : x-y) * ORDEN.dir; });
+  $("tabla").innerHTML = `<thead><tr>${cols.map(c=>`<th data-k="${c.k}" class="${c.iz?"iz":""} ${ORDEN.k===c.k?"ord":""}">${c.t}${ORDEN.k===c.k?(ORDEN.dir>0?" ▲":" ▼"):""}</th>`).join("")}</tr></thead><tbody>`
+    + (F.length ? F.map(r=>`<tr data-tk="${esc(r.tk)}">${cols.map(c=>`<td class="${c.iz?"iz":""}">${c.f(r)}</td>`).join("")}</tr>`).join("") : `<tr><td colspan="${cols.length}" class="vacio">Ninguna ON coincide con el filtro.</td></tr>`) + "</tbody>";
+  $("tabla").querySelectorAll("th").forEach(th => th.onclick = () => { const k=th.dataset.k; ORDEN = {k, dir: ORDEN.k===k ? -ORDEN.dir : (["tk","em","ley","fv"].includes(k)?1:-1)}; tabla(); });
+  $("tabla").querySelectorAll("tr[data-tk]").forEach(tr => tr.onclick = () => ficha(tr.dataset.tk));
+}
+
+// ---------- ficha de cada ON
+function ficha(tk){
+  const r = D && D.rows.find(x => x.tk===tk); if(!r) return;
+  const pagos = {}; (r.ren||[]).forEach(([f,v]) => (pagos[f] ||= [f,0,0])[1] += v); (r.amo||[]).forEach(([f,v]) => (pagos[f] ||= [f,0,0])[2] += v);
+  const flujo = Object.values(pagos).sort((a,b)=>a[0].localeCompare(b[0]));
+  const totR = flujo.reduce((s,x)=>s+x[1],0), totA = flujo.reduce((s,x)=>s+x[2],0);
+  const esp = [{...r, esp:"O"}].concat(D.espPor[tk]||[]).sort((a,b)=>"ODC".indexOf(a.esp)-"ODC".indexOf(b.esp));
+  const hi = D.histi && D.histi.v ? D.histi.v[tk] : null;
+  const dato = (n,v) => `<div><span>${n}</span><b>${v}</b></div>`;
+  const moneda = r.seg==="ars" ? "Pesos" : r.seg==="hd" ? "Dólares ("+(r.mp==="CCL"?"cable":"MEP")+")" : "Dollar linked (pesos al A3500)";
+  $("ficha").innerHTML = `
+    <button class="cerrar" aria-label="Cerrar" id="f-cerrar">✕</button>
+    <div class="f-tit"><span class="f-tk">${esc(r.tk)}</span><span>${esc(titulo(r.em))} · ${esc(r.de||"")}</span></div>
+    <div class="f-sub">${esc(r.sec||"")} · Ley ${r.ley==="NY"?"Nueva York":"argentina"} · ${moneda} · ISIN ${esc(r.isin||"—")}</div>
+    <div class="f-kpis">
+      ${dato("Precio", precioTxt(r))}${dato("TIR", pct(r.ytm))}${dato("Duration", nf(r.dm))}${dato("Paridad", pct(r.par,1))}
+    </div>
+    <div class="f-grid">
+      ${dato("Emisión", ddmmaa(r.fe))}${dato("Vencimiento", ddmmaa(r.fv))}${dato("Días al vencimiento", nf(r.plz,0))}
+      ${dato("Estructura", esc(r.est||"—"))}${dato("Cupón", r.idx ? `${esc(r.idx)} + ${nf((r.mg||0)*100)}%` : pct((r.cup||0)*100,3))}${dato("Frecuencia", esc(r.fc||"—"))}
+      ${dato("Amortización", esc(r.fam||"—"))}${dato("Próximo cupón", ddmmaa(r.pc))}${dato("Interés corrido", nf(r.ai,4))}
+      ${dato("Valor técnico", nf(r.vt,4))}${dato("Current yield", pct(r.cy))}${dato("Convexidad", nf(r.cx))}
+      ${dato("Vida promedio", nf(r.wal)+" años")}${dato("Monto emitido", r.mto ? (r.me==="ARS"?"$ ":"US$ ")+millones(r.mto) : "—")}${dato("Valor residual", nf(r.vr,2)+"%")}
+    </div>
+    ${hi && hi.length>1 ? `<h3>TIR en las últimas ${hi.length} ruedas</h3><div class="f-spark">${spark(hi.map(x=>x))}<span>${pct(hi[0])} → <b>${pct(hi[hi.length-1])}</b></span></div>` : ""}
+    <h3>Especies</h3>
+    <div class="scroll"><table class="f-t"><thead><tr><th>Ticker</th><th>Moneda</th><th>Precio</th><th>TIR</th><th>Volumen</th></tr></thead><tbody>
+      ${esp.map(e=>`<tr><td><b>${esc(e.tk)}</b></td><td>${e.esp==="O"?"Pesos":e.esp==="D"?"Dólar MEP":"Dólar cable"}</td><td>${e.esp==="O"?"$ "+nf(e.pxa):"US$ "+nf(e.pxa)}</td><td>${pct(e.ytm)}</td><td>${e.vol?"$ "+millones(e.vol):"—"}</td></tr>`).join("")}
+    </tbody></table></div>
+    <h3>Flujo de fondos <small>por cada 100 de valor nominal</small></h3>
+    <div class="scroll f-flujo"><table class="f-t"><thead><tr><th>Fecha</th><th>Renta</th><th>Amortización</th><th>Total</th></tr></thead><tbody>
+      ${flujo.map(x=>`<tr><td>${ddmmaa(x[0])}</td><td>${nf(x[1],4)}</td><td>${x[2]?nf(x[2],2):"—"}</td><td><b>${nf(x[1]+x[2],4)}</b></td></tr>`).join("")}
+      <tr class="tot"><td>Total</td><td>${nf(totR,4)}</td><td>${nf(totA,2)}</td><td>${nf(totR+totA,4)}</td></tr>
+    </tbody></table></div>
+    <p class="nota">Datos del cierre del ${ddmmaa(D.fecha)} publicados por BYMA. ${r.idx?"El flujo de una ON a tasa variable está calculado con la tasa vigente; cambia con la "+esc(r.idx)+".":""}</p>`;
+  $("ficha-fondo").hidden = false; document.body.classList.add("con-ficha");
+  $("f-cerrar").onclick = cerrar;
+  history.replaceState(null, "", "?on="+encodeURIComponent(tk));
+}
+function cerrar(){ $("ficha-fondo").hidden = true; document.body.classList.remove("con-ficha"); history.replaceState(null, "", location.pathname); }
+
+iniciar();
+</script>
+<script src="/nav.js"></script>
+<style>.acab{position:sticky;top:var(--navh,45px);z-index:40;background:radial-gradient(ellipse at 50% 0%,rgba(116,172,223,.22),transparent 65%),var(--bg);box-shadow:0 1px 0 var(--line,rgba(128,128,128,.25))}
+section[id],div[id].bloque,h2[id]{scroll-margin-top:calc(var(--navh,45px) + var(--cabh,140px) + 10px)}</style>
+<script>(function(){ const cab=document.querySelector(".acab"); if(!cab) return; const f=()=>{ const n=document.getElementById("bnav"), r=document.documentElement.style; r.setProperty("--navh",(n?n.offsetHeight:0)+"px"); r.setProperty("--cabh",cab.offsetHeight+"px"); }; f(); setTimeout(f,600); addEventListener("resize",f); addEventListener("load",f); })();</script>
+<style>/* --- celular --- */
+@media (max-width:700px){
+ main>*,.card,section,.grid2c>*,.grid>*,.kpis>*{min-width:0}
+ .acab-der{max-width:100%;padding:0 10px;box-sizing:border-box;white-space:normal}
+ .graf{overflow-x:auto;-webkit-overflow-scrolling:touch}
+ .graf>svg{min-width:600px}
+ code,.feed{word-break:break-all;white-space:normal}
+ div:has(> table),details:has(> table){overflow-x:auto;-webkit-overflow-scrolling:touch}
+ .stats{flex-wrap:wrap;gap:8px 18px!important}
+}
+.acab--min .acab-h .t-k,.acab--min .acab-h .t-s,.acab--min .acab-bandera,.acab--min .leyenda-autor,.acab--min .acab-der{display:none!important}
+.acab--min .acab-h .t-m{font-size:20px!important}
+.acab--min{padding-top:6px!important;padding-bottom:6px!important}
+</style>
+<script>(function(){ // en el celular, al bajar, el título fijo se achica
+ const a=document.querySelector(".acab"); if(!a) return; let min=false, pend=false;
+ const chk=()=>{ pend=false; const m=innerWidth<=700 && (min ? scrollY>10 : scrollY>80); if(m===min) return;
+  const h0=a.offsetHeight; min=m; a.classList.toggle("acab--min",m); a.style.marginBottom=m?(h0-a.offsetHeight)+"px":"";
+  document.documentElement.style.setProperty("--cabh",a.offsetHeight+"px"); };
+ addEventListener("scroll",()=>{ if(!pend){ pend=true; requestAnimationFrame(chk); } },{passive:true}); addEventListener("resize",chk); chk();
+})();</script>
+</body>
+</html>
