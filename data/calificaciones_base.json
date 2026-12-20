@@ -1,0 +1,331 @@
+{
+ "fuente": "Moody's Local Argentina — listado público de calificaciones (moodyslocal.com)",
+ "fecha": "2026-12-20",
+ "nota": "Foto del listado de Moody's Local: se usa solo cuando el sitio de Moody's no le responde al bot.",
+ "entidades": [
+  {
+   "nombre": "Pan American Energy SL, Sucursal Argentina",
+   "txt": "AAA.ar"
+  },
+  {
+   "nombre": "Rombo Compañía Financiera S.A.",
+   "txt": "AA.ar"
+  },
+  {
+   "nombre": "Sion S.A.",
+   "txt": "CC.ar"
+  },
+  {
+   "nombre": "Pelayo Agronomía S.A.",
+   "txt": "A-.ar"
+  },
+  {
+   "nombre": "Banco Supervielle S.A.",
+   "txt": "AA.ar"
+  },
+  {
+   "nombre": "Banco Rioja S.A.U.",
+   "txt": "BBB-.ar"
+  },
+  {
+   "nombre": "YPF Energía Eléctrica S.A.",
+   "txt": "AAA.ar"
+  },
+  {
+   "nombre": "Prodeman S.A.",
+   "txt": "A.ar"
+  },
+  {
+   "nombre": "Las Taperitas S.A.",
+   "txt": "A-.ar"
+  },
+  {
+   "nombre": "BANCO DE LA PROVINCIA DE BUENOS AIRES",
+   "txt": "AA.ar"
+  },
+  {
+   "nombre": "PetroAgro S.A.",
+   "txt": "BBB+.ar"
+  },
+  {
+   "nombre": "Special Grains S.A.",
+   "txt": "BBB+.ar"
+  },
+  {
+   "nombre": "Aeropuertos Argentina 2000 S.A.",
+   "txt": "AAA.ar"
+  },
+  {
+   "nombre": "Minera Exar S.A.",
+   "txt": "AA.ar"
+  },
+  {
+   "nombre": "Banco de la Ciudad de Buenos Aires",
+   "txt": "AAA.ar"
+  },
+  {
+   "nombre": "Fiplasto S.A.",
+   "txt": "B+.ar"
+  },
+  {
+   "nombre": "Telecom Argentina S.A.",
+   "txt": "AAA.ar"
+  },
+  {
+   "nombre": "YPF S.A.",
+   "txt": "AAA.ar"
+  },
+  {
+   "nombre": "Plaza Logística S.R.L.",
+   "txt": "AA.ar"
+  },
+  {
+   "nombre": "Central Puerto S.A.",
+   "txt": "AAA.ar"
+  },
+  {
+   "nombre": "Arcor S.A.I.C.",
+   "txt": "AAA.ar"
+  },
+  {
+   "nombre": "Central Dock Sud S.A.",
+   "txt": "AAA.ar"
+  },
+  {
+   "nombre": "Banco de Servicios y Transacciones S.A.U.",
+   "txt": "A.ar"
+  },
+  {
+   "nombre": "OTAMERICA EBYTEM S.A.",
+   "txt": "AAA.ar"
+  },
+  {
+   "nombre": "VMOS S.A.",
+   "txt": "AAA.ar"
+  },
+  {
+   "nombre": "Compañía General de Combustibles S.A.",
+   "txt": "AA-.ar"
+  },
+  {
+   "nombre": "Petróleos Sudamericanos S.A.",
+   "txt": "A.ar"
+  },
+  {
+   "nombre": "Chaco Digital S.A.",
+   "txt": "BBB-.ar"
+  },
+  {
+   "nombre": "Internet Services S.A.",
+   "txt": "BBB-.ar"
+  },
+  {
+   "nombre": "Asociación de Cooperativas Argentinas (ACA)",
+   "txt": "AA.ar"
+  },
+  {
+   "nombre": "Héctor A. Bertone S.A.",
+   "txt": "A-.ar"
+  },
+  {
+   "nombre": "Mirgor S.A.C.I.F.I.A.",
+   "txt": "A+.ar"
+  },
+  {
+   "nombre": "Tecnomyl S.A.",
+   "txt": "A-.ar"
+  },
+  {
+   "nombre": "Tecnovax S.A.",
+   "txt": "A.ar"
+  },
+  {
+   "nombre": "Mastellone Hermanos S.A.",
+   "txt": "AA.ar"
+  },
+  {
+   "nombre": "Promedón S.A.",
+   "txt": "BBB+.ar"
+  },
+  {
+   "nombre": "Industrial and Commercial Bank of China (Argentina) S.A.U.",
+   "txt": "AAA.ar"
+  },
+  {
+   "nombre": "Profertil S.A.",
+   "txt": "AAA.ar"
+  },
+  {
+   "nombre": "Empresa Provincial de Energía de Córdoba S.A.U.",
+   "txt": "AA-.ar"
+  },
+  {
+   "nombre": "MSU S.A.",
+   "txt": "A.ar"
+  },
+  {
+   "nombre": "Mercado Pago Servicios de Procesamiento S.R.L.",
+   "txt": "AAA.ar"
+  },
+  {
+   "nombre": "C.P.S. Comunicaciones S.A.",
+   "txt": "A+.ar"
+  },
+  {
+   "nombre": "Banco Hipotecario S.A.",
+   "txt": "AA-.ar"
+  },
+  {
+   "nombre": "Generación Mediterránea S.A.",
+   "txt": "B+.ar"
+  },
+  {
+   "nombre": "Central Térmica Roca S.A.",
+   "txt": "B+.ar"
+  },
+  {
+   "nombre": "Lipsa S.R.L.",
+   "txt": "BBB+.ar"
+  },
+  {
+   "nombre": "Empresa Distribuidora y Comercializadora Norte S.A.",
+   "txt": "AA-.ar"
+  },
+  {
+   "nombre": "Camuzzi Gas Pampeana S.A.",
+   "txt": "AA-.ar"
+  },
+  {
+   "nombre": "Metrogas S.A.",
+   "txt": "AA-.ar"
+  },
+  {
+   "nombre": "Adeco Agropecuaria S.A.",
+   "txt": "AAA.ar"
+  },
+  {
+   "nombre": "Distribuidora de Gas Cuyana S.A.",
+   "txt": "AA-.ar"
+  },
+  {
+   "nombre": "Farmcity S.A.",
+   "txt": "A+.ar"
+  },
+  {
+   "nombre": "Newsan S.A.",
+   "txt": "A+.ar"
+  },
+  {
+   "nombre": "Cladan S.A.",
+   "txt": "BBB+.ar"
+  },
+  {
+   "nombre": "Genneia S.A.",
+   "txt": "AA+.ar"
+  },
+  {
+   "nombre": "Banco de la Provincia de Córdoba S.A.",
+   "txt": "AA-.ar"
+  },
+  {
+   "nombre": "Banco Voii S.A.",
+   "txt": "BBB+.ar"
+  },
+  {
+   "nombre": "Banco Piano S.A.",
+   "txt": "A-.ar"
+  },
+  {
+   "nombre": "GPAT Compañía Financiera S.A.U.",
+   "txt": "AA-.ar"
+  },
+  {
+   "nombre": "IEB Construcciones S.A.",
+   "txt": "BB+.ar"
+  },
+  {
+   "nombre": "Holcim (Argentina) S.A.",
+   "txt": "AA+.ar"
+  },
+  {
+   "nombre": "Gente de La Pampa S.A.",
+   "txt": "BBB+.ar"
+  },
+  {
+   "nombre": "Banco de Galicia y Buenos Aires S.A.",
+   "txt": "AAA.ar"
+  },
+  {
+   "nombre": "Banco Julio S.A.",
+   "txt": "BBB.ar"
+  },
+  {
+   "nombre": "Grupo ST S.A.",
+   "txt": "A.ar"
+  },
+  {
+   "nombre": "Vista Energy Argentina S.A.U.",
+   "txt": "AAA.ar"
+  },
+  {
+   "nombre": "A3 Mercados S.A.",
+   "txt": "AA.ar"
+  },
+  {
+   "nombre": "Banco de Valores S.A.",
+   "txt": "AA+.ar"
+  },
+  {
+   "nombre": "Banco Comafi S.A.",
+   "txt": "AA.ar"
+  },
+  {
+   "nombre": "Banco Industrial S.A.",
+   "txt": "AA.ar"
+  },
+  {
+   "nombre": "Raghsa S.A.",
+   "txt": "AA.ar"
+  },
+  {
+   "nombre": "Banco Macro S.A.",
+   "txt": "AAA.ar"
+  },
+  {
+   "nombre": "Banco Patagonia S.A.",
+   "txt": "AA+.ar"
+  },
+  {
+   "nombre": "Banco Santander Argentina S.A.",
+   "txt": "AAA.ar"
+  },
+  {
+   "nombre": "BNP Paribas (Sucursal Buenos Aires) S.A.",
+   "txt": "AAA.ar"
+  },
+  {
+   "nombre": "Banco Mariva S.A.",
+   "txt": "A.ar"
+  },
+  {
+   "nombre": "Vitalcan S.A.",
+   "txt": "BB+.ar"
+  },
+  {
+   "nombre": "Supercanal S.A.",
+   "txt": "BBB-.ar"
+  },
+  {
+   "nombre": "Ángel Estrada y Compañía S.A.",
+   "txt": "A-.ar"
+  },
+  {
+   "nombre": "Dulcor S.A.",
+   "txt": "A-.ar"
+  },
+  {
+   "nombre": "Sullair Argentina S.A.",
+   "txt": "AA-.ar"
+  }
+ ]
+}
