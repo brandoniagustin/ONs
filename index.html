@@ -204,7 +204,8 @@
   @media (max-width:1300px){ .kpis{grid-template-columns:repeat(3,minmax(0,1fr))} }
   @media (max-width:1000px){ .grid2b{grid-template-columns:1fr} }
   @media (max-width:620px){ .kpis{grid-template-columns:repeat(2,minmax(0,1fr))} }
-  @media (max-width:620px){ .kpis .kpi .v{font-size:22px;white-space:nowrap} .kpis .kpi:last-child:nth-child(odd){grid-column:1/-1} #t-top small{display:none} #t-top th,#t-top td{padding-left:4px;padding-right:4px;font-size:12.5px;white-space:nowrap} #buscar{flex:1 1 100%;width:100%} }
+  #f-em{max-width:280px}
+  @media (max-width:620px){ .kpis .kpi .v{font-size:22px;white-space:nowrap} .kpis .kpi:last-child:nth-child(odd){grid-column:1/-1} #t-top small{display:none} #t-top th,#t-top td{padding-left:4px;padding-right:4px;font-size:12.5px;white-space:nowrap} #buscar{flex:1 1 100%;width:100%} #f-em{flex:1 1 100%;max-width:100%} }
   @media (max-width:700px){ .f-kpis{grid-template-columns:repeat(2,minmax(0,1fr))} .f-grid{grid-template-columns:repeat(2,minmax(0,1fr))} .ficha{padding:18px 16px} .filtros input[type=search]{min-width:0;max-width:none;width:100%} }
 </style>
 <style id="tema-dia-noche">
@@ -291,6 +292,7 @@
     <div class="filtros">
       <input type="search" id="buscar" placeholder="Buscar por ticker o empresa">
       <select id="f-sec"><option value="">Todos los sectores</option></select>
+      <select id="f-em"><option value="">Todas las empresas</option></select>
       <select id="f-ley"><option value="">Todas las leyes</option><option value="ARG">Ley argentina</option><option value="NY">Ley Nueva York</option></select>
       <select id="f-mp"><option value="">MEP y cable</option><option value="MEP">Pagan en MEP</option><option value="CCL">Pagan en cable</option></select>
       <label class="chk"><input type="checkbox" id="f-vol"> Solo las que operaron</label>
@@ -360,7 +362,7 @@ async function iniciar(){
     SEG = b.dataset.s; SEC = ""; EMIS = []; LEYC = ""; MPC = ""; CALOFF.clear(); document.querySelectorAll("#solapas button").forEach(x => x.classList.toggle("on", x===b));
     $("f-sec").value = ""; DUR = ""; dibujar();
   });
-  ["buscar","f-sec","f-ley","f-mp","f-vol"].forEach(id => $(id).addEventListener("input", tabla));
+  ["buscar","f-sec","f-em","f-ley","f-mp","f-vol"].forEach(id => $(id).addEventListener("input", tabla));
   $("f-emi").addEventListener("change", e => { const v = e.target.value; e.target.value = "";
     if(v && !EMIS.includes(v) && EMIS.length < PALE.length){ EMIS.push(v); SEC = ""; $("ch-sec").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x.dataset.s==="")); }
     emisores(filas()); curva(); });
@@ -374,6 +376,12 @@ function dibujar(){
   const F = filas();
   const sectores = [...new Set(F.map(r=>r.sec).filter(Boolean))].sort();
   $("f-sec").innerHTML = '<option value="">Todos los sectores</option>' + sectores.map(s=>`<option>${esc(s)}</option>`).join("");
+  // empresas de la solapa, por nombre, con cuántas ONs tiene cada una
+  const cuenta = {}; F.forEach(r => { if(r.em) cuenta[r.em] = (cuenta[r.em]||0) + 1; });
+  const emAnt = $("f-em").value;
+  $("f-em").innerHTML = '<option value="">Todas las empresas</option>' + Object.keys(cuenta).sort((a,b)=>titulo(a).localeCompare(titulo(b),"es"))
+    .map(e=>`<option value="${esc(e)}">${esc(titulo(e))} (${cuenta[e]})</option>`).join("");
+  if(cuenta[emAnt]) $("f-em").value = emAnt;
   $("f-ley").parentElement && ($("f-ley").style.display = SEG==="hd" ? "" : "none");
   $("f-mp").style.display = SEG==="hd" ? "" : "none";
   $("t-curva").textContent = "Curva de " + NOMBRE[SEG];
@@ -733,10 +741,10 @@ const COLS = [
   {k:"volt", t:"Volumen", f:r=> r.volt ? "$ "+millones(r.volt) : '<span class="flat">—</span>'},
 ];
 function tabla(){
-  const q = $("buscar").value.trim().toLowerCase(), sec=$("f-sec").value, ley=$("f-ley").value, mp=$("f-mp").value, soloVol=$("f-vol").checked;
+  const q = $("buscar").value.trim().toLowerCase(), sec=$("f-sec").value, em=$("f-em").value, ley=$("f-ley").value, mp=$("f-mp").value, soloVol=$("f-vol").checked;
   const cols = COLS.filter(c => (!c.solo || c.solo===SEG) && (!c.conCal || D.cal));
   let F = filas().filter(r => (!q || r.tk.toLowerCase().includes(q) || (r.em||"").toLowerCase().includes(q))
-    && (!sec || r.sec===sec) && (SEG!=="hd" || ((!ley || r.ley===ley) && (!mp || r.mp===mp))) && (!soloVol || r.volt>0));
+    && (!sec || r.sec===sec) && (!em || r.em===em) && (SEG!=="hd" || ((!ley || r.ley===ley) && (!mp || r.mp===mp))) && (!soloVol || r.volt>0));
   const k = ORDEN.k==="px" && SEG==="ars" ? "pxa" : ORDEN.k;
   F.sort((a,b) => { const x=a[k], y=b[k]; if(x==null && y==null) return 0; if(x==null) return 1; if(y==null) return -1;
     return (typeof x==="string" ? x.localeCompare(y) : x-y) * ORDEN.dir; });
