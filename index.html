@@ -4,25 +4,26 @@
 <script>(function(){var t="noche";try{t=localStorage.getItem("tema")||"noche"}catch(e){}var r=document.documentElement;r.setAttribute("data-tema",t);r.setAttribute("data-theme",t==="dia"?"light":"dark")})()</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Obligaciones negociables · @brandoniagustin</title>
+<title>Mercado Contado · podcast de @brandoniagustin</title>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta name="description" content="Todas las ONs del mercado: en dólares, dollar linked y en pesos, con TIR, duration, curva y flujo de fondos. Gratis.">
+<meta name="description" content="Podcast diario con el cierre del mercado argentino, todos los días hábiles a las 19:30.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_AR">
 <meta property="og:site_name" content="Mercado Argy · @brandoniagustin">
-<meta property="og:title" content="Obligaciones negociables · Mercado Argy">
-<meta property="og:description" content="Todas las ONs del mercado: en dólares, dollar linked y en pesos, con TIR, duration, curva y flujo de fondos. Gratis.">
-<meta property="og:url" content="https://mercadocontado.com.ar/ONs/">
-<meta property="og:image" content="https://mercadocontado.com.ar/og-image.jpg">
+<meta property="og:title" content="Mercado Contado · el cierre en 3 minutos">
+<meta property="og:description" content="Podcast diario con el cierre del mercado argentino, todos los días hábiles a las 19:30.">
+<meta property="og:url" content="https://mercadocontado.com.ar/Podcast/">
+<meta property="og:image" content="https://mercadocontado.com.ar/Podcast/tarjeta.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Obligaciones negociables · Mercado Argy">
-<meta name="twitter:description" content="Todas las ONs del mercado: en dólares, dollar linked y en pesos, con TIR, duration, curva y flujo de fondos. Gratis.">
-<meta name="twitter:image" content="https://mercadocontado.com.ar/og-image.jpg">
+<meta name="twitter:title" content="Mercado Contado · el cierre en 3 minutos">
+<meta name="twitter:description" content="Podcast diario con el cierre del mercado argentino, todos los días hábiles a las 19:30.">
+<meta name="twitter:image" content="https://mercadocontado.com.ar/Podcast/tarjeta.jpg">
 
+<link rel="alternate" type="application/rss+xml" title="Mercado Contado" href="feed.xml">
 <style>
   :root{--bg:#0d1117;--panel:#151b23;--panel2:#1b222c;--line:#2a333f;--txt:#e6edf3;--mut:#8b97a6;--up:#2fbf71;--down:#f0616d;--acc:#d6a84b}
   *{box-sizing:border-box}
@@ -68,145 +69,18 @@
   @media (max-width:620px){ .kpis{grid-template-columns:repeat(2,minmax(0,1fr))} .kpi .v{font-size:22px} }
 </style>
 <style>
-  .kpis{grid-template-columns:repeat(5,minmax(0,1fr))}
-  #svg-curva .ref{fill:var(--txt);font-size:12.5px}
-  .sep2{width:1px;height:18px;background:var(--line);margin:0 8px;flex:none}
-  /* emisoras por calificación */
-  #cal-emis:empty{display:none}
-  #cal-emis{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
-  .ce-tit{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin-bottom:8px}
-  .ce-tit span{text-transform:none;letter-spacing:0}
-  .ce-x{background:none;border:0;color:var(--txt);cursor:pointer;font:inherit;padding:0;text-decoration:underline}
-  .ce-f{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;align-items:start;padding:6px 0;border-bottom:1px dashed var(--row)}
-  .ce-f:last-child{border-bottom:0}
-  .ce-g{font-weight:700;font-size:13px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-top:3px}
-  .ce-g i{width:9px;height:9px;border-radius:50%;display:inline-block}
-  .ce-g small{color:var(--mut);font-weight:400;font-size:11px;width:100%;padding-left:15px}
-  .ce-l{display:flex;flex-wrap:wrap;gap:5px}
-  .ce-e{background:var(--row);border:1px solid var(--line);color:var(--txt);border-radius:999px;padding:3px 9px;font-size:12px;cursor:pointer;white-space:nowrap}
-  .ce-e b{opacity:.55;font-weight:700}
-  .ce-e:hover{border-color:var(--mut)}
-  .ce-e.on{background:var(--txt);color:var(--bg)}
-  @media (max-width:640px){ .ce-f{grid-template-columns:minmax(0,1fr)} .ce-g small{width:auto;padding-left:4px} }
-  /* empresas elegidas para comparar */
-  .emi{flex-wrap:wrap}
-  #emi-sel{display:flex;flex-wrap:wrap;gap:6px}
-  .emi-c i{width:9px;height:9px;border-radius:50%;display:inline-block}
-  .emi-c b{font-weight:700;opacity:.7;margin-left:2px}
-  /* barra de rango de duration */
-  .rango{display:inline-flex;align-items:center;gap:10px;margin-left:8px;min-width:260px;flex:1 1 260px;max-width:420px}
-  .rg-pista{position:relative;flex:1;height:22px}
-  .rg-pista::before{content:"";position:absolute;left:0;right:0;top:9px;height:4px;border-radius:4px;background:var(--line)}
-  .rg-pista i{position:absolute;top:9px;height:4px;border-radius:4px;background:var(--acc)}
-  .rg-pista input{position:absolute;left:0;top:0;width:100%;height:22px;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none}
-  .rg-pista input::-webkit-slider-thumb{pointer-events:auto;-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--acc);border:2px solid var(--bg);cursor:pointer;margin-top:0}
-  .rg-pista input::-moz-range-thumb{pointer-events:auto;width:14px;height:14px;border-radius:50%;background:var(--acc);border:2px solid var(--bg);cursor:pointer}
-  .rg-pista input::-webkit-slider-runnable-track{background:none}
-  .rg-pista input::-moz-range-track{background:none}
-  #rg-txt{font-size:12.5px;color:var(--txt);white-space:nowrap;min-width:110px}
-  /* avisos de pago */
-  .av{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:6px;border:1px solid var(--line2);color:var(--txt);text-decoration:none;white-space:nowrap;margin-left:4px}
-  a.av:hover{background:var(--chip)}
-  .av.pend{color:var(--mut);border-style:dashed}
-  .f-av{display:grid;gap:6px}
-  .f-av>div{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--panel2);border-radius:9px;padding:7px 10px;font-size:13px}
-  .f-av small{color:var(--mut)}
-  /* próximos pagos */
-  .grid2b.par{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .pagos{max-height:560px;overflow-y:auto}
-  #t-pag tr.nd td{border-top:1px solid var(--line)}
-  #t-pag tbody tr:first-child td{border-top:0}
-  #t-pag tr{cursor:pointer}
-  #t-pag{font-size:13px}
-  #t-pag td,#t-pag th{padding-left:6px;padding-right:6px}
-  #t-pag .iz{text-align:left}
-  #t-pag .emp{display:inline-block;max-width:170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
-  .pg{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:6px;white-space:nowrap}
-  .pg.ren{color:#6fa8ff;background:rgba(111,168,255,.13)}
-  .pg.amo{color:#e9cf98;background:rgba(233,207,152,.14)}
-  .pg.vto{color:#4fd1a5;background:rgba(79,209,165,.14)}
-  @media (max-width:1000px){ .grid2b.par{grid-template-columns:minmax(0,1fr)} }
-  /* calificación crediticia */
-  .calif{display:inline-block;min-width:34px;text-align:center;padding:1px 7px;border-radius:6px;font-size:12px;font-weight:700;color:var(--c);border:1px solid var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
-  .chip.cal i{width:9px;height:9px;border-radius:50%;display:inline-block}
-  .chip.cal small{opacity:.7}
-  .chip.cal.off{opacity:.4;text-decoration:line-through}
-  .f-cal{margin:-4px 0 12px;font-size:12.5px;color:var(--mut);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-  .f-cal b{color:var(--txt);font-weight:600}
-  .grid2b.apilada{grid-template-columns:minmax(0,1fr)}
-  /* filtro de duration de la curva */
-  .ch-tit{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin-right:4px}
-  /* simulador de la ficha */
-  .sim{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
-  .sim-b{background:var(--panel2);border-radius:12px;padding:12px 14px;min-width:0}
-  .sim-t td,.sim-t th{white-space:nowrap}
-  .sim-b h4{margin:0 0 10px;font-size:13.5px}
-  .sim-in{display:flex;gap:10px;flex-wrap:wrap}
-  .sim-in label{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--mut);flex:1 1 140px}
-  .sim-in input,.sim-in select{font:inherit;font-size:15px;font-weight:600;padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--txt);width:100%}
-  .sim-b input[type=range]{width:100%;margin:12px 0 2px;accent-color:var(--acc)}
-  .sim-rng{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--mut)}
-  .sim-rng button{font:inherit;font-size:11.5px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mut);cursor:pointer}
-  .sim-o{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
-  .sim-o div{background:var(--bg);border-radius:9px;padding:7px 9px;display:flex;flex-direction:column;gap:2px;min-width:0}
-  .sim-o span{color:var(--mut);font-size:11px}
-  .sim-o b{font-size:14px;font-weight:700}
-  .sim-t{margin-top:10px}
-  @media (max-width:700px){ .sim-o{grid-template-columns:repeat(2,minmax(0,1fr))} }
-  /* selector de empresa de la curva */
-  .emi{display:flex;align-items:center;gap:10px;margin:0 0 10px}
-  .emi label{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
-  .emi select{font:inherit;font-size:13px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--txt);max-width:100%;min-width:0;flex:0 1 360px}
-  .emi select.on{border-color:var(--acc);color:var(--txt)}
-  .emi button{font:inherit;font-size:12.5px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mut);cursor:pointer}
-  #svg-curva .et{font-size:12px;font-weight:700;fill:var(--txt)}
-  #svg-curva .et2{font-size:13px;font-weight:700}
-  .kpis{grid-template-columns:repeat(5,minmax(0,1fr))}
-  .grid2b{display:grid;grid-template-columns:1.45fr 1fr;gap:18px;align-items:start}
-  .ley{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px}
-  .ley.ny{background:var(--tint-usd);color:var(--t-blue2)} .ley.ar{background:var(--tint-dl);color:var(--t-gold)}
-  .nota{color:var(--mut);font-size:12px;margin-top:8px;line-height:1.5}
-  .solapas{display:flex;gap:8px;margin-bottom:-4px;flex-wrap:wrap}
-  .solapas button{font:inherit;font-size:13.5px;font-weight:600;padding:7px 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mut);cursor:pointer}
-  .solapas button.on{color:var(--txt);border-color:var(--acc);background:var(--chip)}
-  .ax{fill:var(--mut);font-size:12px}
-  .leyenda{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--mut)}
-  .leyenda i{width:9px;height:9px;border-radius:50%;display:inline-block;margin-left:6px}
-  .leyenda i.rombo{border-radius:0;transform:rotate(45deg);border:1.5px solid var(--mut);width:8px;height:8px}
-  .filtros{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
-  .filtros input[type=search],.filtros select{font:inherit;font-size:13px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--txt)}
-  .filtros input[type=search]{min-width:240px;flex:1;max-width:360px}
-  .filtros .chk{font-size:13px;color:var(--mut);display:inline-flex;align-items:center;gap:6px;cursor:pointer}
-  table.ordenable th{cursor:pointer;user-select:none} table.ordenable th.ord{color:var(--txt)}
-  th.iz,td.iz{text-align:left}
-  #tabla tbody tr,#t-top tbody tr{cursor:pointer}
-  #tabla td small,#t-top td small{color:var(--mut)}
-  .ficha-fondo{position:fixed;inset:0;background:rgba(5,8,12,.62);z-index:100;display:flex;justify-content:center;align-items:flex-start;padding:5vh 16px;overflow-y:auto}
-  .ficha-fondo[hidden]{display:none}
-  .ficha{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px 24px;width:min(760px,100%);box-shadow:0 20px 60px rgba(0,0,0,.45)}
-  .ficha .cerrar{position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);color:var(--txt);font-size:15px;cursor:pointer}
-  .f-tit{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding-right:40px}
-  .f-tk{font-size:26px;font-weight:900}
-  .f-sub{color:var(--mut);font-size:12.5px;margin:4px 0 14px}
-  .f-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
-  .f-kpis div,.f-grid div{background:var(--panel2);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;min-width:0}
-  .f-kpis span,.f-grid span{color:var(--mut);font-size:11.5px}
-  .f-kpis b{font-size:19px}
-  .f-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-  .f-grid b{font-size:13.5px;font-weight:600}
-  .ficha h3{font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:18px 0 8px}
-  .ficha h3 small{text-transform:none;letter-spacing:0;font-weight:400}
-  .f-spark{display:flex;align-items:center;gap:14px} .f-spark svg{width:60%;height:40px}
-  .f-spark span{font-size:13px;color:var(--mut)} .f-spark b{color:var(--txt)}
-  .f-t{font-size:13px} .f-flujo{max-height:300px;overflow-y:auto}
-  .f-t tr.tot td{font-weight:700;border-top:1px solid var(--line)}
-  body.con-ficha{overflow:hidden}
-  @media (max-width:1300px){ .kpis{grid-template-columns:repeat(3,minmax(0,1fr))} }
-  @media (max-width:1000px){ .grid2b{grid-template-columns:1fr} }
-  @media (max-width:620px){ .kpis{grid-template-columns:repeat(2,minmax(0,1fr))} }
-  #f-em{max-width:280px}
-  @media (max-width:620px){ .kpis .kpi .v{font-size:22px;white-space:nowrap} .kpis .kpi:last-child:nth-child(odd){grid-column:1/-1} #t-top small{display:none} #t-top th,#t-top td{padding-left:4px;padding-right:4px;font-size:12.5px;white-space:nowrap} #buscar{flex:1 1 100%;width:100%} #f-em{flex:1 1 100%;max-width:100%} }
-  @media (max-width:700px){ .f-kpis{grid-template-columns:repeat(2,minmax(0,1fr))} .f-grid{grid-template-columns:repeat(2,minmax(0,1fr))} .ficha{padding:18px 16px} .filtros input[type=search]{min-width:0;max-width:none;width:100%} }
+  main{max-width:980px;margin:0 auto;width:100%}
+  .play{display:flex;flex-direction:column;gap:10px}
+  .play h3{margin:0;font-size:20px}
+  .play audio{width:100%}
+  .meta{color:var(--mut);font-size:13px}
+  details{margin-top:4px} summary{cursor:pointer;color:var(--acc);font-size:13px;font-weight:600}
+  .guion{white-space:pre-line;line-height:1.6;font-size:14px;color:var(--txt2);margin-top:8px}
+  .ep{display:grid;grid-template-columns:1fr minmax(220px,340px);gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--row)}
+  .ep:last-child{border-bottom:0} .ep b{display:block} .ep audio{width:100%;height:36px}
+  .rss{display:inline-flex;gap:6px;align-items:center;font-size:13px;color:var(--mut)}
+  .rss code{background:var(--chip);padding:3px 8px;border-radius:6px;color:var(--txt);user-select:all}
+  @media (max-width:700px){ .ep{grid-template-columns:1fr} }
 </style>
 <style id="tema-dia-noche">
 :root{--line2:#3a4656;--row:#212935;--hover:#18202a;--track:#1f2731;--deep:#111720;--hi:#fff;--txt2:#c9d1d9;--tip:#0d1117f2;--soft:#ffffff0d;--chip:#232b36;
@@ -241,664 +115,53 @@
 .acab-der b{color:var(--acab-txt)}
 @media (max-width:1000px){ .acab{padding:8px 16px 6px} .acab-h .t-m{font-size:22px} .acab-h .t-s{font-size:11px;letter-spacing:.35em} .acab-h .t-k{font-size:14px} .acab-bandera{margin-top:5px}
   .acab-der{position:static;transform:none;align-items:center;text-align:center;margin-top:6px} }
+.acciones{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 4px}
+.bx{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;background:var(--txt);color:var(--bg);font-weight:700;font-size:13px;text-decoration:none}
+.bx.spot{background:#1db954;color:#06140b}
+.bx.sec{background:transparent;color:var(--txt);border:1px solid var(--line)}
+.bajada a{color:var(--acc)}
 </style>
-
 <style>.aviso-legal{margin:12px auto 0;padding-top:10px;border-top:1px solid rgba(128,128,128,.28);text-align:center;font-size:12px;line-height:1.6;max-width:980px}.aviso-legal b{font-weight:600}</style>
 <style>.leyenda-autor{margin:4px 0 0;text-align:center;font-size:12px;font-style:italic;opacity:.72;line-height:1.5}.leyenda-autor span{white-space:nowrap}</style>
 </head>
 <body>
 <div class="acab">
-  <div class="acab-tit"><h1 class="acab-h"><span class="t-k">Mercado Argy</span><span class="t-m">OBLIGACIONES NEGOCIABLES</span><span class="t-s">DEUDA CORPORATIVA</span></h1><i class="acab-bandera"><b></b><b></b><b></b></i><p class="leyenda-autor">La información es de carácter informativo y no constituye una recomendación de inversión. · <span>Autor: @brandoniagustin</span></p></div>
-  <div class="acab-der"><span>Datos al <b id="hora">—</b></span><span>Tablero de renta fija de BYMA · ONs en dólares, dollar linked y pesos</span></div>
+  <div class="acab-tit"><h1 class="acab-h"><span class="t-k">Podcast</span><span class="t-m">MERCADO CONTADO</span><span class="t-s">EL CIERRE EN 3 MINUTOS</span></h1><i class="acab-bandera"><b></b><b></b><b></b></i><p class="leyenda-autor">La información es de carácter informativo y no constituye una recomendación de inversión. · <span>Autor: @brandoniagustin</span></p></div>
+  <div class="acab-der"><span>Nuevo episodio <b>cada día hábil, 19:30</b></span><span>Dólar, BCRA, acciones, bonos, tasas, ONs y FCI</span></div>
 </div>
-
 <main>
-  <div class="solapas" id="solapas"><button data-s="hd" class="on">US$ · Dólares</button><button data-s="dl">Dollar linked</button><button data-s="ars">$ · Pesos</button></div>
-
-  <div class="kpis" id="kpis"><div class="vacio">Cargando el cierre de BYMA…</div></div>
-
-  <div class="grid2b apilada">
-    <section class="card">
-      <h2 id="t-curva">Curva de ONs</h2>
-      <p class="bajada" id="b-curva">TIR contra duration modificada de cada ON. Pasá el mouse o tocá un punto.</p>
-      <div class="emi"><label for="f-emi">Empresas</label><select id="f-emi"><option value="">Todas las empresas</option></select><span id="emi-sel"></span></div>
-      <div class="chips" id="ch-sec"></div>
-      <div class="chips" id="ch-ley"></div>
-      <div class="chips" id="ch-dur"></div>
-      <div class="chips" id="ch-agr"></div>
-      <div class="graf" id="g-curva"><svg id="svg-curva" viewBox="0 0 1000 360"></svg><div class="tip" id="tip-curva"></div></div>
-      <p class="nota" id="n-curva"></p><div id="cal-emis"></div>
-    </section>
-  </div>
-
-  <div class="grid2b par">
-    <section class="card">
-      <h2>Más operadas</h2>
-      <p class="bajada">Las 10 ONs con más volumen del día, sumando las especies en pesos, MEP y cable.</p>
-      <div class="scroll"><table id="t-top"></table></div>
-    </section>
-    <section class="card">
-      <h2>Próximos pagos</h2>
-      <p class="bajada">Renta y amortización que pagan las ONs, por cada 100 de valor nominal, según el flujo de fondos publicado por BYMA.</p>
-      <div class="chips" id="ch-pag"></div>
-      <div class="scroll pagos"><table id="t-pag"></table></div>
-      <p class="nota" id="n-pag"></p>
-    </section>
-  </div>
-
+  <section class="card play" id="ultimo"><div class="vacio">Cargando…</div></section>
   <section class="card">
-    <h2 id="t-tabla">Todas las ONs</h2>
-    <p class="bajada" id="b-tabla"></p>
-    <div class="filtros">
-      <input type="search" id="buscar" placeholder="Buscar por ticker o empresa">
-      <select id="f-sec"><option value="">Todos los sectores</option></select>
-      <select id="f-em"><option value="">Todas las empresas</option></select>
-      <select id="f-ley"><option value="">Todas las leyes</option><option value="ARG">Ley argentina</option><option value="NY">Ley Nueva York</option></select>
-      <select id="f-mp"><option value="">MEP y cable</option><option value="MEP">Pagan en MEP</option><option value="CCL">Pagan en cable</option></select>
-      <label class="chk"><input type="checkbox" id="f-vol"> Solo las que operaron</label>
-    </div>
-    <div class="scroll"><table id="tabla" class="ordenable"></table></div>
-    <p class="nota">Tocá una fila para ver la ficha con el flujo de fondos. Precio por cada 100 de valor nominal. TIR, duration y paridad publicadas por BYMA al cierre, con liquidación a 24 hs.</p>
+    <h2>Episodios anteriores</h2>
+    <div id="lista"></div>
+  </section>
+  <section class="card">
+    <h2>Escuchalo en tu app de podcasts</h2>
+    <p class="bajada">Copiá esta dirección y agregala en tu app (en Apple Podcasts: Biblioteca → … → Seguir un programa por URL; en Pocket Casts o AntennaPod: agregar por URL).</p>
+    <span class="rss">Feed RSS: <code id="feed"></code></span>
+    <p class="bajada" style="margin-top:10px">En Spotify: <a href="https://open.spotify.com/show/0gIS6mEvSaiYb5swORp0cQ" target="_blank" rel="noopener">Mercado Contado</a></p>
+    <p class="bajada" style="margin-top:4px">Y en X, todos los días: <a href="https://x.com/mercadocontado" target="_blank" rel="noopener">@mercadocontado</a></p>
   </section>
 </main>
-
-<div class="ficha-fondo" id="ficha-fondo" hidden>
-  <div class="ficha" id="ficha" role="dialog" aria-modal="true"></div>
-</div>
-
 <footer>
-  Fuente: Tablero de Renta Fija de BYMA (cierre del día): datos de emisión, flujo de fondos, precio, TIR, duration modificada, paridad y volumen de cada ON, con liquidación a 24 hs. Se actualiza cada día hábil después del cierre. La línea de tendencia de la curva es cálculo propio.
-  <div class="aviso-legal">La información es de carácter informativo y no constituye una recomendación de inversión.<br>Informe elaborado por <b>Agustín Brandoni</b>, Contador Público, Magíster en Finanzas e idóneo en mercado de capitales, en base a información pública de BYMA, FIX SCR y Moody's Local Argentina.</div>
+  Locución generada automáticamente con inteligencia artificial (voz "Tomás", español de Argentina) a partir de los datos del sitio. Puede contener errores de lectura.
+  <div class="aviso-legal">La información es de carácter informativo y no constituye una recomendación de inversión.<br>Informe elaborado por <b>Agustín Brandoni</b>, Contador Público, Magíster en Finanzas e idóneo en mercado de capitales, en base a información pública de BYMA, A3 Mercados, BCRA, BNA, CAFCI y ArgentinaDatos.</div>
 </footer>
-
 <script>
-// ---------- ONs: datos del Tablero de Renta Fija de BYMA (cierre), guardados por el bot en data/ons.json
-const $ = id => document.getElementById(id);
-const nf = (v, d=2) => v==null || isNaN(v) ? "—" : Number(v).toLocaleString("es-AR",{minimumFractionDigits:d, maximumFractionDigits:d});
-const pct = (v, d=2) => v==null || isNaN(v) ? "—" : nf(v,d)+"%";
-const signo = (v, d=2, suf="%") => v==null || isNaN(v) ? '<span class="flat">—</span>' : `<span class="${v>0?"up":v<0?"down":"flat"}">${v>0?"▲":v<0?"▼":"■"} ${nf(Math.abs(v),d)}${suf}</span>`;
-const pb = v => v==null || isNaN(v) ? '<span class="flat">—</span>' : `<span class="${v<0?"up":v>0?"down":"flat"}">${v>0?"+":""}${nf(v,0)} pb</span>`;
-const ddmm = f => f ? f.slice(8,10)+"/"+f.slice(5,7) : "";
-const ddmmaa = f => f ? f.slice(8,10)+"/"+f.slice(5,7)+"/"+f.slice(2,4) : "";
-const millones = v => v==null ? "—" : v>=1e9 ? nf(v/1e9,1)+" mil M" : nf(v/1e6, v<1e7?1:0)+" M";
-const esc = s => String(s??"").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const titulo = s => String(s||"").toLowerCase().replace(/(^|[\s.(/-])([a-záéíóúñ])/g,(m,a,b)=>a+b.toUpperCase())
-  .replace(/\b(S\.?a\.?u?\.?|S\.?r\.?l\.?|S\.?l\.?)(?=\s|$|,)/gi, m=>m.toUpperCase()).replace(/\b(De|Del|Y|La|Las|Los|El|En|Para)\b/g, m=>m.toLowerCase())
-  .replace(/\b(Ypf|Aes|Ypf|Msu|Cgc|Irsa|Bbva|Hsbc|Icbc|Ssa|Tgs|Tgn|Bst|Cnv)\b/g, m=>m.toUpperCase());
-
-let PAGD = 30, D = null, SEG = "hd", SEC = "", EMIS = [], LEYC = "", MPC = "", DUR = "", AGR = "", CALEMI = "", CALOFF = new Set(), ORDEN = {k:"volt", dir:-1};
-const SEGS = { hd:["hd"], dl:["dlz","dlf"], ars:["ars"] };
-const NOMBRE = { hd:"ONs en dólares", dl:"ONs dollar linked", ars:"ONs en pesos" };
-const BAJ = {
-  hd: "Hard dollar: pagan renta y amortización en dólares (MEP o cable). Precios en US$ por cada 100 de valor nominal: el dirty incluye el cupón corrido y el clean no.",
-  dl: "Dollar linked: se suscriben y pagan en pesos al tipo de cambio oficial (A3500). Precios en US$ por cada 100 de valor nominal: el dirty incluye el cupón corrido y el clean no.",
-  ars: "En pesos: tasa variable (TAMAR o BADLAR más un margen). Precios en pesos por cada 100 de valor nominal: el dirty incluye el cupón corrido y el clean no."
-};
-
-function volTotal(r){ // volumen del día en pesos sumando la especie en pesos y sus especies D y C
-  let v = r.vol || 0;
-  for(const e of (D.espPor[r.tk]||[])) v += e.vol || 0;
-  return v;
-}
-function filas(){ return D.rows.filter(r => SEGS[SEG].includes(r.seg)); }
-
-async function iniciar(){
-  try { D = await fetch("data/ons.json?v="+Date.now(), {cache:"no-store"}).then(r=>r.json()); }
-  catch(e){ $("kpis").innerHTML = '<div class="vacio">No se pudo cargar el cierre de las ONs. Probá de nuevo en un rato.</div>'; return; }
-  D.espPor = {}; (D.esp||[]).forEach(e => (D.espPor[e.base] ||= []).push(e));
-  // calificaciones de riesgo del emisor (FIX SCR y Moody's Local); si el archivo no está, la página funciona igual
-  try { D.cal = await fetch("data/calificaciones.json?v="+Date.now(), {cache:"no-store"}).then(r=>r.ok?r.json():null); } catch(e){ D.cal = null; }
-  const ESC = (D.cal && D.cal.escala) || [];
-  // avisos de pago publicados en BYMA (con su PDF); también opcional
-  try { const A = await fetch("data/avisos.json?v="+Date.now(), {cache:"no-store"}).then(r=>r.ok?r.json():null); D.avisos = (A && A.avisos) || []; } catch(e){ D.avisos = []; }
-  D.avPor = {}; D.avisos.forEach(a => (D.avPor[a.tk] ||= []).push(a));
-  D.rows.forEach(r => { const c = D.cal && D.cal.emisores[r.em]; r.cal = c || null; r.calg = c ? c.grupo : "Sin calificación"; r.calk = c ? ESC.indexOf(c.nota) : 99; });
-  D.rows.forEach(r => r.volt = null);
-  D.rows.forEach(r => r.volt = volTotal(r));
-  // el precio de BYMA es dirty (incluye el cupón corrido); el clean es el precio menos el interés corrido
-  D.rows.forEach(r => { r.pxl = r.px!=null && r.ai!=null ? r.px - r.ai : null; });
-  $("hora").textContent = "cierre del " + ddmm(D.fecha);
-  document.querySelectorAll("#solapas button").forEach(b => b.onclick = () => {
-    SEG = b.dataset.s; SEC = ""; EMIS = []; LEYC = ""; MPC = ""; CALOFF.clear(); document.querySelectorAll("#solapas button").forEach(x => x.classList.toggle("on", x===b));
-    $("f-sec").value = ""; DUR = ""; dibujar();
-  });
-  ["buscar","f-sec","f-em","f-ley","f-mp","f-vol"].forEach(id => $(id).addEventListener("input", tabla));
-  $("f-emi").addEventListener("change", e => { const v = e.target.value; e.target.value = "";
-    if(v && !EMIS.includes(v) && EMIS.length < PALE.length){ EMIS.push(v); SEC = ""; $("ch-sec").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x.dataset.s==="")); }
-    emisores(filas()); curva(); });
-  $("ficha-fondo").addEventListener("click", e => { if(e.target.id==="ficha-fondo") cerrar(); });
-  document.addEventListener("keydown", e => { if(e.key==="Escape") cerrar(); });
-  dibujar();
-  const t = new URLSearchParams(location.search).get("on"); if(t) ficha(t.toUpperCase());
-}
-
-function dibujar(){
-  const F = filas();
-  const sectores = [...new Set(F.map(r=>r.sec).filter(Boolean))].sort();
-  $("f-sec").innerHTML = '<option value="">Todos los sectores</option>' + sectores.map(s=>`<option>${esc(s)}</option>`).join("");
-  // empresas de la solapa, por nombre, con cuántas ONs tiene cada una
-  const cuenta = {}; F.forEach(r => { if(r.em) cuenta[r.em] = (cuenta[r.em]||0) + 1; });
-  const emAnt = $("f-em").value;
-  $("f-em").innerHTML = '<option value="">Todas las empresas</option>' + Object.keys(cuenta).sort((a,b)=>titulo(a).localeCompare(titulo(b),"es"))
-    .map(e=>`<option value="${esc(e)}">${esc(titulo(e))} (${cuenta[e]})</option>`).join("");
-  if(cuenta[emAnt]) $("f-em").value = emAnt;
-  $("f-ley").parentElement && ($("f-ley").style.display = SEG==="hd" ? "" : "none");
-  $("f-mp").style.display = SEG==="hd" ? "" : "none";
-  $("t-curva").textContent = "Curva de " + NOMBRE[SEG];
-  $("t-tabla").textContent = "Todas las " + NOMBRE[SEG];
-  $("b-tabla").textContent = BAJ[SEG];
-  emisores(F); kpis(F); chipsSec(sectores); chipsLey(); chipsDur(); chipsAgr(); curva(); masOperadas(F); pagos(F); tabla();
-}
-
-// ---------- KPIs
-function spark(v){
-  if(!v || v.length<2) return "";
-  const W=200,H=34, mn=Math.min(...v), mx=Math.max(...v), r=(mx-mn)||1;
-  const d = v.map((x,i)=>`${i?"L":"M"}${(i/(v.length-1)*W).toFixed(1)} ${(H-2-(x-mn)/r*(H-4)).toFixed(1)}`).join("");
-  const col = v[v.length-1] <= v[0] ? "var(--up)" : "var(--down)";
-  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="${col}" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`;
-}
-function kpis(F){
-  const op = F.filter(r => r.volt > 0);
-  const hk = SEG==="dl" ? "dlf" : SEG, hv = D.hist && D.hist.v ? D.hist.v[hk] : null;
-  const tir = hv && hv.length ? hv[hv.length-1] : null, tir0 = hv && hv.length ? hv[0] : null;
-  const vol = F.reduce((s,r)=>s+(r.volt||0),0);
-  // para las mayores subas y bajas solo cuentan las ONs con volumen de verdad (la mitad más operada), así un precio aislado no distorsiona
-  const vols = op.map(r=>r.volt).sort((a,b)=>a-b), corte = vols.length ? vols[Math.floor(vols.length/2)] : 0;
-  const conVar = F.filter(r => r.pxd!=null && r.volt>0 && r.volt>=corte);
-  const suba = conVar.filter(r=>r.pxd>0).sort((a,b)=>b.pxd-a.pxd)[0], baja = conVar.filter(r=>r.pxd<0).sort((a,b)=>a.pxd-b.pxd)[0];
-  const k = [];
-  k.push(`<div class="kpi"><span class="n">ONs</span><span class="s">${NOMBRE[SEG].replace("ONs ","")}</span><span class="v">${F.length}</span><span class="d"><span>${op.length} operaron el ${ddmm(D.fecha)}</span></span></div>`);
-  k.push(`<div class="kpi"><span class="n">TIR promedio</span><span class="s">${SEG==="dl"?"dollar linked tasa fija":"promedio del segmento · BYMA"}</span><span class="v">${pct(tir)}</span><span class="d"><span>vs hace ${hv?hv.length-1:0} ruedas</span>${tir!=null&&tir0!=null?pb((tir-tir0)*100):""}</span>${spark(hv)}</div>`);
-  k.push(`<div class="kpi"><span class="n">Volumen</span><span class="s">pesos, MEP y cable</span><span class="v">$ ${millones(vol)}</span><span class="d"><span>≈ US$ ${millones(vol/(D.fx&&D.fx.mep||1))}</span></span></div>`);
-  if(suba) k.push(`<div class="kpi"><span class="n">Más subió</span><span class="s" title="entre las más operadas">${esc(titulo(suba.em))}</span><span class="v">${esc(suba.tk)}</span><span class="d"><span>precio</span>${signo(suba.pxd)}</span></div>`);
-  if(baja) k.push(`<div class="kpi"><span class="n">Más bajó</span><span class="s">${esc(titulo(baja.em))}</span><span class="v">${esc(baja.tk)}</span><span class="d"><span>precio</span>${signo(baja.pxd)}</span></div>`);
-  $("kpis").innerHTML = k.join("");
-}
-
-// ---------- curva TIR vs duration
-const COL = { NY:"#8fb0f5", ARG:"#e9cf98" };
-// tramos de duration para recortar la curva (en años de duration modificada)
-const DURS = [["","Todas"],["3m","Hasta 3 meses",0,0.25],["6m","Hasta 6 meses",0,0.5],["1a","Hasta 1 año",0,1],["1-3","1 a 3 años",1,3],["3+","Más de 3 años",3,99]];
-// además de los tramos fijos, una barra con dos extremos para elegir cualquier rango ("rango")
-let DRANGO = [0, 99];
-const durLim = () => { if(DUR==="rango") return DRANGO; const t = DURS.find(x=>x[0]===DUR); return t && t[0] ? [t[2], t[3]] : null; };
-const enDur = r => { const l = durLim(); return !l || (r.dm>l[0] && r.dm<=l[1]); };
-const durTxt = v => v<1 ? Math.round(v*12)+" meses" : nf(v,1).replace(",0","")+(v===1?" año":" años");
-function chipsDur(){
-  const top = Math.min(15, Math.max(1, Math.ceil(Math.max(0, ...filas().map(r=>r.dm||0)))));
-  const l = durLim() || [0, top], a = Math.max(0, l[0]), b = Math.min(top, l[1]);
-  $("ch-dur").innerHTML = '<span class="ch-tit">Duration</span>' + DURS.map(([k,t])=>`<button class="chip${k===DUR?" on":""}" data-d="${k}">${t}</button>`).join("")
-    + `<span class="rango" title="Arrastrá los extremos para elegir el rango de duration"><span class="rg-pista"><i id="rg-sel"></i>`
-    + `<input type="range" id="rg-a" min="0" max="${top}" step="0.05" value="${a}" aria-label="Duration desde"><input type="range" id="rg-b" min="0" max="${top}" step="0.05" value="${b}" aria-label="Duration hasta"></span><span id="rg-txt"></span></span>`;
-  $("ch-dur").querySelectorAll("button").forEach(bt => bt.onclick = () => { DUR = bt.dataset.d; chipsDur(); curva(); });
-  const A = $("rg-a"), B = $("rg-b");
-  const pintar = () => { const x=+A.value, y=+B.value; $("rg-sel").style.left = (x/top*100)+"%"; $("rg-sel").style.width = ((y-x)/top*100)+"%";
-    $("rg-txt").textContent = (x<=0 && y>=top) ? "todas" : x<=0 ? "hasta " + durTxt(y) : y>=top ? "más de " + durTxt(x) : (x<1&&y<1 ? Math.round(x*12)+" a "+durTxt(y) : x>=1 ? nf(x,1).replace(",0","")+" a "+durTxt(y) : durTxt(x)+" a "+durTxt(y)); };
-  const mover = quien => { let x=+A.value, y=+B.value; if(y-x < 0.1){ if(quien===A){ x = y-0.1; A.value = x; } else { y = x+0.1; B.value = y; } }
-    DUR = (x<=0 && y>=top) ? "" : "rango"; DRANGO = [Math.max(0,x), y>=top ? 99 : y];
-    $("ch-dur").querySelectorAll("button").forEach(bt => bt.classList.toggle("on", bt.dataset.d===DUR)); pintar(); curva(); };
-  A.oninput = () => mover(A); B.oninput = () => mover(B); pintar();
-}
-// con un tramo elegido, las TIR extremas se descartan por rango intercuartil (sirve también con pocas ONs)
-function sinExtremos(P){
-  const ys = P.map(r=>r.ytm).sort((a,b)=>a-b); if(ys.length<5) return P;
-  const q = p => ys[Math.round(p*(ys.length-1))], q1=q(.25), q3=q(.75), iqr=Math.max(q3-q1,1);
-  return P.filter(r => r.ytm>=q1-1.5*iqr && r.ytm<=q3+1.5*iqr);
-}
-// eje de duration: en años, o en meses si la curva no pasa de 1 año
-function ejeX(add, xmax, X, H, W, pr, xmin=0){
-  if(xmax<=1){ const paso = xmax-xmin<=0.6 ? 1/12 : 2/12;
-    for(let v=Math.ceil(xmin/paso-1e-9)*paso||0; v<=xmax+1e-9; v+=paso) if(X(v) < W-pr-95) add(`<text x="${X(v)}" y="${H-12}" text-anchor="middle" class="ax">${Math.round(v*12)}</text>`);
-    add(`<text x="${W-pr}" y="${H-12}" text-anchor="end" class="ax">duration (meses)</text>`); return; }
-  const pasoX = xmax-xmin>12 ? 2 : xmax-xmin<=2 ? 0.5 : 1;
-  for(let v=Math.ceil(xmin/pasoX-1e-9)*pasoX||0; v<=xmax+1e-9; v+=pasoX) if(X(v) < W-pr-95) add(`<text x="${X(v)}" y="${H-12}" text-anchor="middle" class="ax">${nf(v, v%1?1:0)}</text>`);
-  add(`<text x="${W-pr}" y="${H-12}" text-anchor="end" class="ax">duration (años)</text>`);
-}
-// curvas por calificación crediticia del emisor
-const CALG = ["AAA","AA","A","BBB","BB o menor","Sin calificación"];
-const CALCOL = { "AAA":"#4fd1a5", "AA":"#6fa8ff", "A":"#e9cf98", "BBB":"#f0a35e", "BB o menor":"#f06b6b", "Sin calificación":"#8a94a6" };
-function chipsAgr(){
-  if(!D.cal){ $("ch-agr").innerHTML = ""; return; }
-  const F = filas(), n = g => F.filter(r=>r.calg===g).length;
-  $("ch-agr").innerHTML = '<span class="ch-tit">Curvas</span>' + [["","Una sola"],["cal","Por calificación"]].map(([k,t])=>`<button class="chip${k===AGR?" on":""}" data-a="${k}">${t}</button>`).join("")
-    + (AGR==="cal" ? '<span class="sep"></span>' + CALG.filter(g=>n(g)).map(g=>`<button class="chip cal${CALOFF.has(g)?" off":""}" data-g="${g}" title="Mostrar u ocultar"><i style="background:${CALCOL[g]}"></i>${g} <small>${n(g)}</small></button>`).join("") : "");
-  $("ch-agr").querySelectorAll("button[data-a]").forEach(b => b.onclick = () => { AGR = b.dataset.a; chipsAgr(); curva(); });
-  $("ch-agr").querySelectorAll("button[data-g]").forEach(b => b.onclick = () => { const g=b.dataset.g; CALOFF.has(g)?CALOFF.delete(g):CALOFF.add(g); chipsAgr(); curva(); });
-}
-// por calificación: qué emisoras hay en cada grupo (tocando una se resaltan sus ONs en el gráfico)
-function calEmisoras(P, porCal){
-  const box = $("cal-emis");
-  if(!P){ box.innerHTML = ""; CALEMI = ""; return; }
-  if(CALEMI && !P.some(r=>r.em===CALEMI)) CALEMI = "";
-  const grupos = porCal ? CALG : [""];
-  const filasG = grupos.map(gq => { const Q = porCal ? P.filter(r=>r.calg===gq) : P; if(!Q.length) return "";
-    const m = {}; Q.forEach(r => { const o = m[r.em] || (m[r.em] = {n:0, v:0, nota:r.cal?r.cal.nota:""}); o.n++; o.v += r.volt||0; });
-    const L = Object.keys(m).sort((a,b)=>m[b].v-m[a].v);
-    return `<div class="ce-f"><span class="ce-g" style="color:${porCal?CALCOL[gq]:"var(--txt)"}">${porCal?`<i style="background:${CALCOL[gq]}"></i>${gq}`:"En el gráfico"}<small>${L.length} ${L.length===1?"emisora":"emisoras"} · ${Q.length} ONs</small></span><span class="ce-l">`
-      + L.map(e => `<button class="ce-e${e===CALEMI?" on":""}" data-e="${esc(e)}" title="${esc(titulo(e))}${m[e].nota?" · "+esc(m[e].nota):""}">${esc(corto(e))} <b>${m[e].n}</b></button>`).join("") + `</span></div>`; }).join("");
-  box.innerHTML = `<div class="ce-tit">${porCal?"Emisoras por calificación":"Compañías en esta selección"} <span>· tocá una para ver sus ONs en el gráfico${CALEMI?' · <button class="ce-x">ver todas</button>':""}</span></div>` + filasG;
-  box.querySelectorAll(".ce-e").forEach(b => b.onclick = () => { CALEMI = CALEMI===b.dataset.e ? "" : b.dataset.e; curva(); });
-  const x = box.querySelector(".ce-x"); if(x) x.onclick = () => { CALEMI = ""; curva(); };
-}
-// texto de las fuentes de una calificación: FIX, Moody's (con la fecha si es la foto del listado) y aviso de colocación
-const calFuentes = (c, b=x=>x) => [c.fix ? "FIX "+b(c.fix.txt) : "", c.moodys ? "Moody's "+b(c.moodys.txt)+(c.moodys.foto ? " (listado al "+ddmm(c.moodys.foto)+")" : "") : "",
-  c.aviso ? "aviso de colocación del "+ddmm(c.aviso.fecha)+": "+b(c.aviso.txt) : ""].filter(Boolean).join(" · ");
-const calTxt = r => !r.cal ? "Sin calificación" : r.cal.nota + " · " + calFuentes(r.cal);
-function chipsSec(sectores){
-  $("ch-sec").innerHTML = ['<button class="chip on" data-s="">Todos</button>'].concat(sectores.map(s=>`<button class="chip" data-s="${esc(s)}">${esc(s)}</button>`)).join("")
-    ;   // la referencia de colores (ley argentina / NY) va dentro del gráfico
-  $("ch-sec").querySelectorAll("button").forEach(b => b.onclick = () => { SEC=b.dataset.s; if(EMIS.length){ EMIS=[]; emisores(filas()); } $("ch-sec").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); curva(); });
-}
-// lista de empresas del segmento para el selector (con cuántas ONs tiene cada una)
-// se pueden elegir varias empresas para comparar sus curvas (hasta 6, una por color)
-const PALE = ["#6fa8ff","#f0a35e","#4fd1a5","#e9cf98","#c99cf2","#f06b6b"];
-const corto = e => titulo(e).replace(/\s+(S\.?\s?A\.?\s?U?\.?|S\.?\s?R\.?\s?L\.?|S\.?A\.?I\.?C\.?.*|S\.?A\.?C\.?I\.?F.*|S\.?A\.?A\.?I\.?|C\.?I\.?A\.?S\.?A\.?)$/i, "").trim();
-function emisores(F){
-  const n = {}; F.forEach(r => { if(r.em) n[r.em] = (n[r.em]||0) + 1; });
-  const L = Object.keys(n).sort((a,b)=>titulo(a).localeCompare(titulo(b),"es"));
-  EMIS = EMIS.filter(e => n[e]);
-  $("f-emi").innerHTML = `<option value="">${EMIS.length ? (EMIS.length < PALE.length ? "Sumar otra empresa para comparar…" : "Máximo 6 empresas") : "Todas las empresas · elegí una o varias"}</option>`
-    + L.filter(e=>!EMIS.includes(e)).map(e=>`<option value="${esc(e)}">${esc(titulo(e))} (${n[e]})</option>`).join("");
-  $("f-emi").classList.toggle("on", EMIS.length>0);
-  $("emi-sel").innerHTML = EMIS.map((e,i)=>`<button type="button" class="chip emi-c" data-e="${esc(e)}" title="Quitar"><i style="background:${EMIS.length>1?PALE[i]:"var(--acc)"}"></i>${esc(corto(e))} <b>×</b></button>`).join("")
-    + (EMIS.length>1 ? '<button type="button" class="chip" data-e="">Quitar todas</button>' : "");
-  $("emi-sel").querySelectorAll("button").forEach(b => b.onclick = () => { EMIS = b.dataset.e ? EMIS.filter(x=>x!==b.dataset.e) : []; emisores(filas()); curva(); });
-}
-// filtros de la curva por legislación y por moneda de pago (solo ONs en dólares)
-const okLey = r => SEG!=="hd" || ((!LEYC || (r.ley==="NY"?"NY":"ARG")===LEYC) && (!MPC || r.mp===MPC));
-function chipsLey(){
-  if(SEG!=="hd"){ $("ch-ley").innerHTML = ""; return; }
-  $("ch-ley").innerHTML = '<span class="ch-tit">Ley</span>' + [["","Todas"],["ARG","Argentina"],["NY","Nueva York"]].map(([k,t])=>`<button class="chip${k===LEYC?" on":""}" data-l="${k}">${t}</button>`).join("")
-    + '<span class="sep2"></span><span class="ch-tit">Pago</span>' + [["","MEP y cable"],["MEP","MEP"],["CCL","Cable"]].map(([k,t])=>`<button class="chip${k===MPC?" on":""}" data-m="${k}">${t}</button>`).join("");
-  $("ch-ley").querySelectorAll("button[data-l]").forEach(b => b.onclick = () => { LEYC = b.dataset.l; chipsLey(); curva(); });
-  $("ch-ley").querySelectorAll("button[data-m]").forEach(b => b.onclick = () => { MPC = b.dataset.m; chipsLey(); curva(); });
-}
-
-// curva de una empresa (una línea por legislación) o comparación de varias (una línea por empresa)
-function curvaEmisor(){
-  const svg=$("svg-curva"), tip=$("tip-curva"), multi = EMIS.length>1, EMI = EMIS[0];
-  const P = filas().filter(r => EMIS.includes(r.em) && r.ytm!=null && r.dm!=null && r.dm>0 && enDur(r) && okLey(r)).sort((a,b)=>a.dm-b.dm);
-  const cE = !multi && D.cal && D.cal.emisores[EMI];
-  const tramo = (DUR==="rango" ? " · duration " + $("rg-txt").textContent : DUR ? " · " + DURS.find(x=>x[0]===DUR)[1].toLowerCase() : "")
-    + (LEYC ? " · ley " + (LEYC==="NY"?"NY":"argentina") : "") + (MPC ? " · pagan en " + (MPC==="CCL"?"cable":"MEP") : "");
-  $("t-curva").textContent = (multi ? "Comparación: " + EMIS.map(corto).join(" · ") : "Curva de " + titulo(EMI) + (cE ? " · " + cE.nota : "")) + tramo;
-  if(!P.length){ svg.innerHTML=""; $("n-curva").textContent = multi ? "Estas empresas no tienen ONs con esos filtros." : "Esta empresa no tiene ONs con esos filtros."; return; }
-  const grupos = multi ? EMIS.map((e,i)=>[e, corto(e), PALE[i]])
-    : SEG==="hd" ? [["ARG","Ley argentina",COL.ARG],["NY","Ley NY",COL.NY]] : SEG==="dl" ? [["dlf","Tasa fija","#e9cf98"],["dlz","Cupón cero","#c99cf2"]] : [["ars","En pesos","#5fd395"]];
-  const grupo = r => multi ? r.em : SEG==="hd" ? (r.ley==="NY"?"NY":"ARG") : SEG==="dl" ? r.seg : "ars";
-  // soberanos de referencia hasta un poco más allá de la ON más larga
-  const dmax = Math.max(...P.map(r=>r.dm));
-  const R = [];   // sin bonos soberanos en la curva de ONs
-  const all = P.concat(R);
-  const W=1000,H=360,pl=50,pr=multi?20:96,pt=multi?44:24,pb=34;
-  const xmax = Math.max(...all.map(r=>r.dm))<=0.95 ? Math.ceil((Math.max(...all.map(r=>r.dm))+0.05)*10)/10 : Math.max(1, Math.ceil(Math.max(...all.map(r=>r.dm))+0.3));
-  let ymin = Math.floor(Math.min(...all.map(r=>r.ytm))-0.5), ymax = Math.ceil(Math.max(...all.map(r=>r.ytm))+0.5);
-  if(ymax-ymin<3){ const m=(ymax+ymin)/2; ymin=Math.floor(m-1.5); ymax=Math.ceil(m+1.5); }
-  const X = v => pl + v/xmax*(W-pl-pr), Y = v => pt + (ymax-v)/(ymax-ymin)*(H-pt-pb);
-  let g = "";
-  const paso = (ymax-ymin)>24 ? 8 : (ymax-ymin)>12 ? 4 : (ymax-ymin)>6 ? 2 : 1;
-  for(let v=Math.ceil(ymin/paso)*paso; v<=ymax; v+=paso) g += `<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--row)"/><text x="${pl-8}" y="${Y(v)+4}" text-anchor="end" class="ax">${v}%</text>`;
-  ejeX(g2 => g += g2, xmax, X, H, W, pr);
-  R.forEach((r,i) => { const x=X(r.dm), y=Y(r.ytm); g += `<path data-r="${i}" d="M${x} ${y-6}L${x+6} ${y}L${x} ${y+6}L${x-6} ${y}Z" fill="none" stroke="var(--mut)" stroke-width="1.4" opacity=".7"/><text x="${x+8}" y="${y+4}" class="ax" opacity=".8">${esc(r.tk)}</text>`; });
-  const resumen = [], etq = [];
-  grupos.forEach(([k,nom,col]) => {
-    const Q = P.filter(r => grupo(r)===k); if(!Q.length) return;
-    resumen.push(multi ? `${nom} ${Q.length}` : `${Q.length} ${nom.charAt(0).toLowerCase()+nom.slice(1)}`);
-    if(Q.length<2) return;
-    // curva ajustada (TIR = a + b·ln(duration)) entre la ON más corta y la más larga de esa legislación
-    const xs=Q.map(r=>Math.log(r.dm+0.05)), yv=Q.map(r=>r.ytm), n=xs.length, mx=xs.reduce((a,b)=>a+b)/n, my=yv.reduce((a,b)=>a+b)/n;
-    const b = xs.reduce((t,x,i)=>t+(x-mx)*(yv[i]-my),0)/(xs.reduce((t,x)=>t+(x-mx)**2,0)||1), a = my-b*mx;
-    const x0=Q[0].dm, x1=Q[Q.length-1].dm, f = x => a+b*Math.log(x+0.05);
-    let d=""; for(let i=0;i<=40;i++){ const x=x0+i/40*(x1-x0); d+=`${i?"L":"M"}${X(x).toFixed(1)} ${Y(f(x)).toFixed(1)}`; }
-    g += `<path d="${d}" fill="none" stroke="${col}" stroke-width="2.6" stroke-linecap="round" opacity=".85"/>`;
-    etq.push([X(x1)+10, Y(f(x1))+4, nom, col]);
-  });
-  // nombres al final de cada curva, separados si quedan encimados
-  // comparando empresas la referencia de colores está en los botones de cada empresa (arriba del gráfico)
-  if(!multi) etq.sort((a,b)=>a[1]-b[1]).forEach((e,i,A) => { if(i && e[1]-A[i-1][1] < 15) e[1] = A[i-1][1] + 15;
-    g += `<text x="${Math.min(e[0], W-pr+4).toFixed(1)}" y="${e[1].toFixed(1)}" class="et2" fill="${e[3]}" stroke="var(--panel)" stroke-width="3" paint-order="stroke">${esc(e[2])}</text>`; });
-  // etiquetas: arriba del punto; si chocan con una ya puesta, abajo; si también choca, no se escribe (queda en el tooltip)
-  const puestas = [], choca = (x,y) => puestas.some(p => Math.abs(p[0]-x)<46 && Math.abs(p[1]-y)<14);
-  P.forEach((r,i) => { const x=X(r.dm), y=Y(r.ytm), col = grupos.find(gg=>gg[0]===grupo(r))[2];
-    // comparando empresas en dólares: punto lleno = ley argentina, anillo = ley NY
-    g += multi && SEG==="hd" && r.ley==="NY" ? `<circle data-p="${i}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.5" fill="var(--panel)" stroke="${col}" stroke-width="2.6"/>`
-      : `<circle data-p="${i}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="${col}" stroke="var(--bg)" stroke-width="1.5"/>`;
-    if(P.length<=60) for(const yy of [y-11, y+20]) if(!choca(x,yy) && yy>pt-2){ puestas.push([x,yy]); g += `<text x="${Math.max(x, pl+24).toFixed(1)}" y="${yy.toFixed(1)}" text-anchor="middle" class="et"${multi?` style="fill:${col}"`:""} stroke="var(--panel)" stroke-width="3" paint-order="stroke">${esc(r.tk)}</text>`; break; } });
-  // comparando empresas: referencia arriba del gráfico (color de cada empresa y, en dólares, lleno = ley argentina / anillo = ley NY)
-  if(multi){
-    const items = grupos.filter(([k]) => P.some(r=>grupo(r)===k));
-    let xx = pl + 4; const y0 = 10;
-    items.forEach(([k,nom,col]) => { g += `<circle cx="${xx+5}" cy="${y0+8}" r="5.5" fill="${col}"/><text x="${xx+15}" y="${y0+12}" class="ax ref">${esc(nom)}</text>`; xx += 30 + nom.length*7.2; });
-    if(SEG==="hd"){ xx += 14; g += `<line x1="${xx-14}" x2="${xx-14}" y1="${y0+1}" y2="${y0+15}" stroke="var(--line)"/>`
-      + `<circle cx="${xx+5}" cy="${y0+8}" r="5" fill="var(--mut)"/><text x="${xx+15}" y="${y0+12}" class="ax">Ley argentina</text>`
-      + `<circle cx="${xx+120}" cy="${y0+8}" r="4.5" fill="var(--panel)" stroke="var(--mut)" stroke-width="2.4"/><text x="${xx+130}" y="${y0+12}" class="ax">Ley NY</text>`; }
-  }
-  svg.innerHTML = g;
-  $("n-curva").textContent = multi
-    ? `${P.length} ONs: ${resumen.join(" · ")}. Cada línea es la curva ajustada de una empresa, desde su ON más corta hasta la más larga.` + (SEG==="hd" ? " Punto lleno: ley argentina; anillo: ley NY." : "")
-      + (D.cal ? " Calificación: " + EMIS.map(e => corto(e) + " " + ((D.cal.emisores[e]||{}).nota || "sin calificar")).join(" · ") + "." : "")
-    : `${P.length} ONs de ${titulo(EMI)}: ${resumen.join(", ")}. Cada línea es la curva ajustada de las ONs de una misma ${SEG==="hd"?"legislación":"clase"}, desde la más corta hasta la más larga.` + (R.length?" Rombos: bonos soberanos de referencia.":"") + (!multi && D.cal ? " Calificación: " + (cE ? calFuentes(cE) : "sin calificación en FIX, Moody's Local ni en sus avisos de colocación") + "." : "");
-  const mostrar = (e, html) => { const b=svg.parentElement.getBoundingClientRect(); tip.innerHTML=html; tip.style.display="block";
-    let x=e.clientX-b.left+14, y=e.clientY-b.top+14; if(x+tip.offsetWidth>b.width) x-=tip.offsetWidth+28; tip.style.left=x+"px"; tip.style.top=y+"px"; };
-  svg.onmousemove = e => { const t=e.target;
-    if(t.dataset.p!=null){ const r=P[+t.dataset.p]; mostrar(e, `<b>${esc(r.tk)} · ${esc(multi ? corto(r.em) : r.de||"")}</b><span>${SEG==="hd"?"Ley "+(r.ley==="NY"?"NY":"argentina")+" · ":""}cupón ${r.idx ? esc(r.idx)+" + "+nf((r.mg||0)*100)+"%" : r.est==="Cupon Cero" ? "cero" : pct((r.cup||0)*100)}</span><span>TIR <b>${pct(r.ytm)}</b></span><span>Duration <b>${nf(r.dm)}</b></span><span>Precio <b>${nf(SEG==="ars"?r.pxa:r.px)}</b></span><span>Vence <b>${ddmmaa(r.fv)}</b></span>`); t.style.cursor="pointer"; }
-    else if(t.dataset.r!=null){ const r=R[+t.dataset.r]; mostrar(e, `<b>${esc(r.tk)} · soberano ley ${r.ley==="NY"?"NY":"argentina"}</b><span>TIR <b>${pct(r.ytm)}</b></span><span>Duration <b>${nf(r.dm)}</b></span>`); }
-    else tip.style.display="none"; };
-  svg.onmouseleave = () => tip.style.display="none";
-  svg.onclick = e => { const t=e.target; if(t.dataset.p!=null) ficha(P[+t.dataset.p].tk); };
-}
-
-function curva(){
-  if(EMIS.length){ $("cal-emis").innerHTML = ""; return curvaEmisor(); }
-  const tramo = (DUR==="rango" ? " · duration " + $("rg-txt").textContent : DUR ? " · " + DURS.find(x=>x[0]===DUR)[1].toLowerCase() : "")
-    + (LEYC ? " · ley " + (LEYC==="NY"?"NY":"argentina") : "") + (MPC ? " · pagan en " + (MPC==="CCL"?"cable":"MEP") : "");
-  $("t-curva").textContent = "Curva de " + NOMBRE[SEG] + tramo;
-  const svg=$("svg-curva"), tip=$("tip-curva");
-  const porCal = AGR==="cal" && D.cal;
-  let P = filas().filter(r => r.ytm!=null && r.dm!=null && r.dm>=(DUR?0.01:0.08) && (!SEC || r.sec===SEC) && enDur(r) && okLey(r) && !(porCal && CALOFF.has(r.calg)));
-  const n0 = P.length;
-  if(DUR) P = sinExtremos(P);
-  else {
-    // los extremos (ONs a punto de vencer o sin operaciones) deforman la escala: se dejan afuera del 3% de cada punta
-    const ys = P.map(r=>r.ytm).sort((a,b)=>a-b), q = p => ys[Math.min(ys.length-1, Math.max(0, Math.round(p*(ys.length-1))))];
-    const lo = ys.length ? q(.03) : 0, hi = ys.length ? q(.97) : 10;
-    P = P.filter(r => r.ytm>=lo && r.ytm<=hi);
-  }
-  const fuera = n0 - P.length;
-  if(CALEMI && !P.some(r=>r.em===CALEMI)) CALEMI = "";
-  const R = [];   // sin bonos soberanos en la curva de ONs
-  const all = P.concat(R);
-  if(!all.length){ svg.innerHTML=""; $("cal-emis").innerHTML=""; $("n-curva").textContent="Sin datos para este filtro."; return; }
-  const W=1000,H=360,pl=50,pr=20,pt=14,pb=34;
-  const dLo = Math.min(...all.map(r=>r.dm)), dHi = Math.max(...all.map(r=>r.dm));
-  const xmax = DUR && dHi<=1 ? Math.min(1, Math.ceil((dHi+0.03)*10)/10) : Math.ceil(dHi+0.2);
-  // con un tramo que no empieza en cero, el eje arranca cerca de la ON más corta para usar todo el ancho
-  const xmin = DUR && durLim()[0]>0 ? Math.max(0, Math.floor((dLo - (xmax-dLo)*0.04)*(xmax<=1?12:2))/(xmax<=1?12:2)) : 0, ymin = Math.floor(Math.min(...all.map(r=>r.ytm))-0.5), ymax = Math.ceil(Math.max(...all.map(r=>r.ytm))+0.5);
-  const X = v => pl + (v-xmin)/(xmax-xmin)*(W-pl-pr), Y = v => pt + (ymax-v)/(ymax-ymin)*(H-pt-pb);
-  let g = "";
-  const paso = (ymax-ymin)>48 ? 16 : (ymax-ymin)>24 ? 8 : (ymax-ymin)>12 ? 4 : (ymax-ymin)>6 ? 2 : 1;
-  for(let v=Math.ceil(ymin/paso)*paso; v<=ymax; v+=paso) g += `<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--row)"/><text x="${pl-8}" y="${Y(v)+4}" text-anchor="end" class="ax">${v}%</text>`;
-  ejeX(g2 => g += g2, xmax, X, H, W, pr, xmin);
-  // por calificación: una curva ajustada por grupo (con 4 ONs o más), con su nombre al final
-  const ajuste = Q => { const xs=Q.map(r=>Math.log(r.dm+0.05)), yv=Q.map(r=>r.ytm), n=xs.length, mx=xs.reduce((a,b)=>a+b)/n, my=yv.reduce((a,b)=>a+b)/n;
-    const b = xs.reduce((s,x,i)=>s+(x-mx)*(yv[i]-my),0)/(xs.reduce((s,x)=>s+(x-mx)**2,0)||1); return x => my-b*mx + b*Math.log(x+0.05); };
-  const etq = [];
-  if(porCal) CALG.forEach(gq => { const Q = P.filter(r=>r.calg===gq); if(Q.length<4) return;
-    const f = ajuste(Q), xa=Math.min(...Q.map(r=>r.dm)), xb=Math.max(...Q.map(r=>r.dm)); let d="";
-    for(let i=0;i<=40;i++){ const x=xa+i/40*(xb-xa); d+=`${i?"L":"M"}${X(x).toFixed(1)} ${Y(f(x)).toFixed(1)}`; }
-    g += `<path d="${d}" fill="none" stroke="${CALCOL[gq]}" stroke-width="2.8" stroke-linecap="round" opacity=".95"/>`;
-    etq.push([X(xb)+8, Y(f(xb))+4, gq]); });
-  // tendencia: ajuste logarítmico de las ONs del filtro
-  if(!porCal && P.length>5){
-    const xs=P.map(r=>Math.log(r.dm+0.05)), yv=P.map(r=>r.ytm), n=xs.length, mx=xs.reduce((a,b)=>a+b)/n, my=yv.reduce((a,b)=>a+b)/n;
-    const b = xs.reduce((s,x,i)=>s+(x-mx)*(yv[i]-my),0)/(xs.reduce((s,x)=>s+(x-mx)**2,0)||1), a = my-b*mx;
-    const xa=Math.min(...P.map(r=>r.dm)), xb=Math.max(...P.map(r=>r.dm)); let d=""; for(let i=0;i<=40;i++){ const x=xa+i/40*(xb-xa); d+=`${i?"L":"M"}${X(x).toFixed(1)} ${Y(a+b*Math.log(x+0.05)).toFixed(1)}`; }
-    g += `<path d="${d}" fill="none" stroke="var(--mut)" stroke-dasharray="5 5" stroke-width="1.4" opacity=".7"/>`;
-  }
-  const maxv = Math.max(1, ...P.map(r=>r.volt||0));
-  R.forEach((r,i) => { const x=X(r.dm), y=Y(r.ytm); g += `<path data-r="${i}" d="M${x} ${y-7}L${x+7} ${y}L${x} ${y+7}L${x-7} ${y}Z" fill="none" stroke="var(--mut)" stroke-width="1.6"/><text x="${x+9}" y="${y+4}" class="ax">${esc(r.tk)}</text>`; });
-  P.forEach((r,i) => { const rad = 4 + 6*Math.sqrt((r.volt||0)/maxv);
-    const atenua = CALEMI && r.em!==CALEMI;
-    const c = porCal ? CALCOL[r.calg] : SEG==="hd" ? (COL[r.ley]||COL.ARG) : SEG==="dl" ? (r.seg==="dlz"?"#c99cf2":"#e9cf98") : "#5fd395";
-    g += `<circle data-p="${i}" cx="${X(r.dm).toFixed(1)}" cy="${Y(r.ytm).toFixed(1)}" r="${rad.toFixed(1)}" fill="${c}" fill-opacity="${atenua?".12":CALEMI?".95":porCal?".6":".75"}" stroke="${CALEMI&&!atenua?"#fff":"var(--bg)"}" stroke-width="${CALEMI&&!atenua?1.6:1}"/>`; });
-  // tickers: con una empresa elegida en la lista, solo los suyos; si no, en cualquier selección filtrada (o hasta 60 ONs)
-  // (primero las más operadas; si una etiqueta choca con otra se prueba abajo del punto y si no entra queda en el tooltip)
-  const puestas = [], choca = (x,y) => puestas.some(p => Math.abs(p[0]-x)<46 && Math.abs(p[1]-y)<14);
-  const filtrada = SEC || DUR || LEYC || MPC || (porCal && CALOFF.size);
-  const conTk = CALEMI ? P.filter(r=>r.em===CALEMI) : P.length<=60 || filtrada ? P.slice().sort((a,b)=>(b.volt||0)-(a.volt||0)) : [];
-  conTk.forEach(r => { const x = Math.min(Math.max(X(r.dm), pl+22), W-pr-22), y = Y(r.ytm);
-    for(const yy of (CALEMI ? [y-11] : [y-11, y+20])) if(CALEMI || !choca(x,yy)){ puestas.push([x,yy]);
-      g += `<text x="${x.toFixed(1)}" y="${yy.toFixed(1)}" text-anchor="middle" class="et" stroke="var(--panel)" stroke-width="3" paint-order="stroke">${esc(r.tk)}</text>`; break; } });
-  // referencia de colores dentro del gráfico, arriba a la derecha
-  if(!porCal && SEG!=="ars"){
-    const ref = SEG==="hd" ? [[COL.ARG,"Ley argentina"],[COL.NY,"Ley NY"]] : [["#e9cf98","Tasa fija"],["#c99cf2","Cupón cero"]];
-    const anchoRef = 26 + ref.reduce((t,[,n]) => t + n.length*7.2 + 26, 0), x0 = W-pr-anchoRef, y0 = pt+2;
-    g += `<rect x="${x0}" y="${y0}" width="${anchoRef}" height="24" rx="12" fill="var(--panel)" fill-opacity=".85" stroke="var(--line)"/>`;
-    let xx = x0 + 16;
-    ref.forEach(([c,n]) => { g += `<circle cx="${xx}" cy="${y0+12}" r="5" fill="${c}"/><text x="${xx+10}" y="${y0+16}" class="ax ref">${n}</text>`; xx += n.length*7.2 + 26; });
-  }
-  // nombres de las curvas: si dos quedan encimados se separan
-  etq.sort((a,b)=>a[1]-b[1]).forEach((e,i,A) => { if(i && e[1]-A[i-1][1] < 15) e[1] = A[i-1][1] + 15;
-    g += `<text x="${Math.min(e[0], W-pr-70).toFixed(1)}" y="${e[1].toFixed(1)}" class="et2" fill="${CALCOL[e[2]]}" stroke="var(--panel)" stroke-width="3" paint-order="stroke">${e[2]}</text>`; });
-  svg.innerHTML = g;
-  calEmisoras(porCal || filtrada ? P : null, porCal);   // sin filtros (todas las ONs) no se lista cada compañía
-  $("n-curva").textContent = `${P.length} ONs` + (fuera?` · ${fuera} con TIR extrema quedan fuera de la escala`:"") + ". El tamaño de cada punto es el volumen del día; " + (porCal ? "cada línea es la curva ajustada de un grupo de calificación (con 4 ONs o más). Calificación del emisor, la más baja entre FIX SCR y Moody's Local; si no tiene, la de su último aviso de colocación." : "la línea punteada es la tendencia." + "");
-  const mostrar = (e, html) => { const b=svg.parentElement.getBoundingClientRect(); tip.innerHTML=html; tip.style.display="block";
-    let x=e.clientX-b.left+14, y=e.clientY-b.top+14; if(x+tip.offsetWidth>b.width) x-=tip.offsetWidth+28; tip.style.left=x+"px"; tip.style.top=y+"px"; };
-  svg.onmousemove = e => { const t=e.target;
-    if(t.dataset.p!=null){ const r=P[+t.dataset.p]; mostrar(e, `<b>${esc(r.tk)} · ${esc(titulo(r.em))}</b>${D.cal?`<span>Calificación <b>${r.cal?esc(r.cal.nota):"—"}</b></span>`:""}<span>TIR <b>${pct(r.ytm)}</b></span><span>Duration <b>${nf(r.dm)}</b></span><span>Precio <b>${nf(r.px)}</b></span><span>Vence <b>${ddmmaa(r.fv)}</b></span>`); t.style.cursor="pointer"; }
-    else if(t.dataset.r!=null){ const r=R[+t.dataset.r]; mostrar(e, `<b>${esc(r.tk)} · soberano ley ${r.ley==="NY"?"NY":"argentina"}</b><span>TIR <b>${pct(r.ytm)}</b></span><span>Duration <b>${nf(r.dm)}</b></span>`); }
-    else tip.style.display="none"; };
-  svg.onmouseleave = () => tip.style.display="none";
-  svg.onclick = e => { const t=e.target; if(t.dataset.p!=null) ficha(P[+t.dataset.p].tk); };
-}
-
-// ---------- próximos pagos de renta y amortización (del flujo de fondos de cada ON)
-const DIAS = ["dom","lun","mar","mié","jue","vie","sáb"];
-function pagos(F){
-  const hoy = new Date().toLocaleDateString("sv-SE", {timeZone:"America/Argentina/Buenos_Aires"});
-  const lim = new Date(Date.parse(hoy+"T00:00:00Z") + PAGD*864e5).toISOString().slice(0,10);
-  const L = [];
-  F.forEach(r => {
-    const m = {};
-    (r.ren||[]).forEach(([f,v]) => { if(f>=hoy && f<=lim) (m[f] ||= {ren:0, amo:0}).ren += v; });
-    (r.amo||[]).forEach(([f,v]) => { if(f>=hoy && f<=lim) (m[f] ||= {ren:0, amo:0}).amo += v; });
-    Object.entries(m).forEach(([f,x]) => L.push({f, r, ...x}));
-  });
-  // cada pago del cronograma se cruza con el aviso publicado por la empresa (misma ON, fecha de pago cercana)
-  const dif = (a,b) => Math.abs(Date.parse(a) - Date.parse(b))/864e5, usados = new Set();
-  L.forEach(x => { const c = (D.avPor[x.r.tk]||[]).filter(a => a.fpago && dif(a.fpago, x.f) <= 7).sort((a,b) => (b.rect - a.rect) || b.pub.localeCompare(a.pub));
-    if(c.length){ x.av = c[0]; c.forEach(a => usados.add(a.id)); } });
-  // avisos de ONs del segmento que no coinciden con ninguna fecha del cronograma: igual se muestran
-  const tks = new Set(F.map(r=>r.tk));
-  D.avisos.filter(a => !usados.has(a.id) && a.fpago && a.fpago>=hoy && a.fpago<=lim && tks.has(a.tk)).forEach(a => {
-    const r = F.find(z=>z.tk===a.tk); if(r && !L.some(x=>x.av && x.av.id===a.id)) L.push({f:a.fpago, r, ren:0, amo:0, av:a, solo:true}); });
-  L.sort((a,b) => a.f.localeCompare(b.f) || a.r.tk.localeCompare(b.r.tk));
-  const avTxt = x => !x.av ? "" : x.av.pdf
-    ? `<a class="av" href="${esc(x.av.pdf)}" target="_blank" rel="noopener" title="${esc(x.av.titulo)}" onclick="event.stopPropagation()">Aviso PDF</a>`
-    : `<span class="av pend" title="${esc(x.av.titulo)} · el PDF se publica en la próxima actualización">Aviso publicado</span>`;
-  $("ch-pag").innerHTML = '<span class="ch-tit">Próximos</span>' + [7,15,30,60].map(d=>`<button class="chip${d===PAGD?" on":""}" data-d="${d}">${d} días</button>`).join("");
-  $("ch-pag").querySelectorAll("button").forEach(b => b.onclick = () => { PAGD = +b.dataset.d; pagos(filas()); });
-  const mon = r => SEG==="ars" ? "$" : SEG==="dl" ? "US$ (en $ al A3500)" : "US$ " + (r.mp==="CCL" ? "cable" : "MEP");
-  const tipo = x => x.amo>0 && x.f===x.r.fv ? '<span class="pg vto">Vencimiento</span>' : x.amo>0 && x.ren>0 ? '<span class="pg amo">Renta y amortización</span>' : x.amo>0 ? '<span class="pg amo">Amortización</span>' : '<span class="pg ren">Renta</span>';
-  let ant = "";
-  $("t-pag").innerHTML = L.length ? `<thead><tr><th class="iz">Fecha</th><th class="iz">ON</th><th>Pago</th><th>Renta</th><th>Amort.</th><th>Total</th></tr></thead><tbody>` +
-    L.map(x => { const d = new Date(x.f+"T12:00:00Z"), nueva = x.f!==ant; ant = x.f;
-      return `<tr data-tk="${esc(x.r.tk)}" class="${nueva?"nd":""}"><td class="iz">${nueva ? `<b>${ddmm(x.f)}</b> <small>${DIAS[d.getUTCDay()]}</small>` : ""}</td>`
-        + `<td class="iz"><b>${esc(x.r.tk)}</b><br><small class="emp">${esc(titulo(x.r.em))}</small></td><td>${x.solo ? '<span class="pg ren">Pago</span>' : tipo(x)} ${avTxt(x)}<br><small>${mon(x.r)}${x.r.idx?" · estimada":""}${x.av && x.av.fpago!==x.f ? " · aviso: paga el "+ddmm(x.av.fpago) : ""}${x.av && x.av.rect ? " · rectificado" : ""}</small></td>`
-        + (x.solo ? `<td colspan="3" class="flat">ver aviso</td></tr>` : `<td>${x.ren ? nf(x.ren,4) : "—"}</td><td>${x.amo ? nf(x.amo,2)+"%" : "—"}</td><td><b>${nf(x.ren+x.amo,4)}</b></td></tr>`); }).join("") + "</tbody>"
-    : `<tbody><tr><td class="vacio">No hay pagos en los próximos ${PAGD} días.</td></tr></tbody>`;
-  $("t-pag").querySelectorAll("tr[data-tk]").forEach(tr => tr.onclick = () => ficha(tr.dataset.tk));
-  const nOn = new Set(L.map(x=>x.r.tk)).size, nAm = L.filter(x=>x.amo>0).length, nAv = L.filter(x=>x.av).length;
-  $("n-pag").textContent = L.length ? `${L.length} pagos de ${nOn} ONs en los próximos ${PAGD} días` + (nAm ? `, ${nAm} con amortización` : "") + (nAv ? `; ${nAv} ya tienen el aviso de pago publicado por la empresa en BYMA` : "") + ". Las fechas son las del cronograma de la emisión: si caen en un día inhábil se pagan el hábil siguiente. En las de tasa variable la renta se estima con la tasa de hoy. Tocá un pago para ver la ficha." : "";
-}
-
-// ---------- tablas
-function precioTxt(r){ return SEG==="ars" ? "$ "+nf(r.pxa) : "US$ "+nf(r.px); }
-function masOperadas(F){
-  const T = F.filter(r=>r.volt>0).sort((a,b)=>b.volt-a.volt).slice(0,10);
-  $("t-top").innerHTML = T.length ? `<thead><tr><th>ON</th><th>Precio</th><th>Var.</th><th>TIR</th><th>Volumen</th></tr></thead><tbody>` +
-    T.map(r=>`<tr data-tk="${esc(r.tk)}"><td><b>${esc(r.tk)}</b> <small>${esc(titulo(r.em))}</small></td><td>${precioTxt(r)}</td><td>${signo(r.pxd)}</td><td>${pct(r.ytm)}</td><td>$ ${millones(r.volt)}</td></tr>`).join("") + "</tbody>"
-    : '<tbody><tr><td class="vacio">Sin operaciones en el último cierre.</td></tr></tbody>';
-  $("t-top").querySelectorAll("tr[data-tk]").forEach(tr => tr.onclick = () => ficha(tr.dataset.tk));
-}
-const COLS = [
-  {k:"tk", t:"ON", f:r=>`<b>${esc(r.tk)}</b> <small>${esc(r.de||"")}</small>`},
-  {k:"em", t:"Empresa", f:r=>`${esc(titulo(r.em))}<br><small>${esc(r.sec||"")}</small>`, iz:true},
-  {k:"calk", t:"Calif.", f:r=> r.cal ? `<span class="calif" style="--c:${CALCOL[r.calg]}" title="${esc(calTxt(r))}">${esc(r.cal.nota)}</span>` : '<span class="flat">—</span>', conCal:true},
-  {k:"ley", t:"Ley / pago", f:r=>`<span class="ley ${r.ley==="NY"?"ny":"ar"}">${r.ley==="NY"?"NY":"ARG"}</span> <small>${esc(r.mp||"")}</small>`, solo:"hd"},
-  {k:"cup", t:"Cupón", f:r=> r.idx ? `${esc(r.idx)} + ${nf((r.mg||0)*100)}%` : r.est==="Cupon Cero" ? "Cero" : pct((r.cup||0)*100)},
-  {k:"fv", t:"Vence", f:r=>ddmmaa(r.fv)},
-  {k:"px", t:"Precio dirty", f:precioTxt},
-  {k:"pxl", t:"Precio clean", f:r=> r.pxl==null ? "—" : (SEG==="ars"?"$ ":"US$ ")+nf(r.pxl)},
-  {k:"ai", t:"Cupón corrido", f:r=> r.ai==null ? "—" : nf(r.ai)},
-  {k:"pxd", t:"Var.", f:r=>signo(r.pxd)},
-  {k:"ytm", t:"TIR", f:r=>`<b>${pct(r.ytm)}</b>`},
-  {k:"dytm", t:"Var. TIR", f:r=>pb(r.dytm)},
-  {k:"dm", t:"Duration", f:r=>nf(r.dm)},
-  {k:"par", t:"Paridad", f:r=>pct(r.par,1)},
-  {k:"volt", t:"Volumen", f:r=> r.volt ? "$ "+millones(r.volt) : '<span class="flat">—</span>'},
-];
-function tabla(){
-  const q = $("buscar").value.trim().toLowerCase(), sec=$("f-sec").value, em=$("f-em").value, ley=$("f-ley").value, mp=$("f-mp").value, soloVol=$("f-vol").checked;
-  const cols = COLS.filter(c => (!c.solo || c.solo===SEG) && (!c.conCal || D.cal));
-  let F = filas().filter(r => (!q || r.tk.toLowerCase().includes(q) || (r.em||"").toLowerCase().includes(q))
-    && (!sec || r.sec===sec) && (!em || r.em===em) && (SEG!=="hd" || ((!ley || r.ley===ley) && (!mp || r.mp===mp))) && (!soloVol || r.volt>0));
-  const k = ORDEN.k==="px" && SEG==="ars" ? "pxa" : ORDEN.k;
-  F.sort((a,b) => { const x=a[k], y=b[k]; if(x==null && y==null) return 0; if(x==null) return 1; if(y==null) return -1;
-    return (typeof x==="string" ? x.localeCompare(y) : x-y) * ORDEN.dir; });
-  $("tabla").innerHTML = `<thead><tr>${cols.map(c=>`<th data-k="${c.k}" class="${c.iz?"iz":""} ${ORDEN.k===c.k?"ord":""}">${c.t}${ORDEN.k===c.k?(ORDEN.dir>0?" ▲":" ▼"):""}</th>`).join("")}</tr></thead><tbody>`
-    + (F.length ? F.map(r=>`<tr data-tk="${esc(r.tk)}">${cols.map(c=>`<td class="${c.iz?"iz":""}">${c.f(r)}</td>`).join("")}</tr>`).join("") : `<tr><td colspan="${cols.length}" class="vacio">Ninguna ON coincide con el filtro.</td></tr>`) + "</tbody>";
-  $("tabla").querySelectorAll("th").forEach(th => th.onclick = () => { const k=th.dataset.k; ORDEN = {k, dir: ORDEN.k===k ? -ORDEN.dir : (["tk","em","ley","fv","calk"].includes(k)?1:-1)}; tabla(); });
-  $("tabla").querySelectorAll("tr[data-tk]").forEach(tr => tr.onclick = () => ficha(tr.dataset.tk));
-}
-
-// ---------- ficha de cada ON
-// ---------- simulador de la ficha: precio ↔ TIR, movimientos de tasa y retorno a un horizonte
-// Usa el flujo de fondos publicado (renta + amortización por cada 100 de valor nominal original), descontado desde la
-// fecha de liquidación con TIR efectiva anual y años de 365 días: es la misma convención con la que BYMA publica TIR,
-// duration y convexidad, así que con el precio de mercado da los mismos números.
-const SIM = {};
-function flujoSim(r){
-  const liq = new Date((D.fecha_liq || D.fecha) + "T00:00:00Z"), m = new Map();
-  (r.ren||[]).forEach(([f,v]) => m.set(f, (m.get(f)||0) + v)); (r.amo||[]).forEach(([f,v]) => m.set(f, (m.get(f)||0) + v));
-  return [...m].map(([f,v]) => [(new Date(f+"T00:00:00Z") - liq)/864e5/365, v, f]).filter(x => x[0] > 0 && x[1] > 0).sort((a,b) => a[0]-b[0]);
-}
-const vpSim = (F, y, desde=0) => F.reduce((s,[t,v]) => t>desde ? s + v/Math.pow(1+y, t-desde) : s, 0);
-function tirSim(F, p, desde=0){ // TIR (en tanto por uno) que hace que el valor presente sea p
-  if(!(p>0) || !F.some(x=>x[0]>desde)) return null;
-  let lo=-0.95, hi=0.5; while(vpSim(F,hi,desde)>p && hi<1e3) hi*=2;
-  for(let i=0;i<120;i++){ const m=(lo+hi)/2; vpSim(F,m,desde)>p ? lo=m : hi=m; }
-  return (lo+hi)/2;
-}
-function metrSim(F, y){
-  const P = vpSim(F,y); let mac=0, cv=0;
-  F.forEach(([t,v]) => { const d = v/Math.pow(1+y,t); mac += t*d; cv += t*(t+1)*d/Math.pow(1+y,2); });
-  return { P, dm: mac/P/(1+y), cx: cv/P };
-}
-function simHTML(r){
-  const F = flujoSim(r); if(!F.length || r.px==null) return "";
-  const mon = r.seg==="ars" ? "$" : "US$", y0 = tirSim(F, r.px);
-  const difiere = y0!=null && r.ytm!=null && Math.abs(y0*100 - r.ytm) > 0.15;
-  Object.assign(SIM, { r, F, mon, px0: r.px });
-  return `<h3>Simulador <small>liquidación ${ddmmaa(D.fecha_liq || D.fecha)} · precio por cada 100 de valor nominal, con interés corrido</small></h3>
-  <div class="sim">
-    <div class="sim-b">
-      <h4>Precio ↔ TIR</h4>
-      <div class="sim-in"><label>Precio ${mon}<input id="s-px" type="number" step="0.01" inputmode="decimal"></label><label>TIR %<input id="s-tir" type="number" step="0.01" inputmode="decimal"></label></div>
-      <input id="s-rpx" type="range" min="-15" max="15" step="0.05" value="0" aria-label="Variación del precio">
-      <div class="sim-rng"><span>−15%</span><button type="button" id="s-reset">Volver al precio de mercado</button><span>+15%</span></div>
-      <div class="sim-o" id="s-o1"></div>
-    </div>
-    <div class="sim-b">
-      <h4>Si la TIR se mueve</h4>
-      <input id="s-dy" type="range" min="-300" max="300" step="5" value="100" aria-label="Movimiento de la TIR en puntos básicos">
-      <div class="sim-o" id="s-o2"></div>
-      <div class="scroll"><table class="f-t sim-t" id="s-t2"></table></div>
-    </div>
-    <div class="sim-b">
-      <h4>Retorno a un horizonte</h4>
-      <div class="sim-in"><label>Vendo en<select id="s-h"><option value="1">1 mes</option><option value="3">3 meses</option><option value="6" selected>6 meses</option><option value="12">1 año</option><option value="24">2 años</option></select></label><label>TIR de salida %<input id="s-ys" type="number" step="0.05" inputmode="decimal"></label></div>
-      <div class="sim-o" id="s-o3"></div>
-    </div>
-  </div>
-  <p class="nota">Partís del precio del simulador. ${difiere ? `<b>Ojo:</b> con el flujo publicado este precio da una TIR de ${pct(y0*100)} y BYMA informa ${pct(r.ytm)}; los cálculos usan el flujo. ` : ""}${r.idx ? `Tasa variable: el flujo está proyectado con la ${esc(r.idx)} vigente. ` : ""}${r.seg==="dlf"||r.seg==="dlz" ? "Dollar linked: todo en dólares al tipo de cambio A3500. " : ""}El retorno no reinvierte los pagos que cobrás en el medio.</p>`;
-}
-function simIniciar(){
-  if(!SIM.F || !$("s-px")) return;
-  const { F, mon, r } = SIM, signoTxt = v => (v>0?"+":"") + nf(v) + "%";
-  const pbTxt = v => { const n = Math.round(v); return (n>0?"+":"") + nf(n===0?0:n,0) + " pb"; };
-  const pxIn=$("s-px"), tirIn=$("s-tir"), rpx=$("s-rpx");
-  const dato = (n,v,cls="") => `<div><span>${n}</span><b class="${cls}">${v}</b></div>`;
-  function calcular(){
-    const P = SIM.px, y = tirSim(F, P); if(y==null) return;
-    const m = metrSim(F, y);
-    $("s-o1").innerHTML = dato("Precio limpio", mon+" "+nf(P - (r.ai||0)))
-      + dato("Paridad", r.vt ? pct(P/r.vt*100,1) : "—") + dato("Duration", nf(m.dm)) + dato("Convexidad", nf(m.cx))
-      + dato("vs. mercado", signoTxt((P/SIM.px0-1)*100), P>SIM.px0?"up":P<SIM.px0?"down":"flat")
-      + dato("TIR vs. mercado", r.ytm!=null ? pbTxt((y*100-r.ytm)*100) : "—");
-    // shock de TIR
-    const dy = +$("s-dy").value, exacto = (d) => vpSim(F, y + d/1e4)/P - 1, dur = d => -m.dm*d/1e4, durc = d => -m.dm*d/1e4 + 0.5*m.cx*(d/1e4)**2;
-    const e = exacto(dy);
-    $("s-o2").innerHTML = dato("Movimiento", (dy>0?"+":"")+dy+" pb") + dato("TIR nueva", pct(y*100+dy/100))
-      + dato("Precio nuevo", mon+" "+nf(P*(1+e))) + dato("Variación", signoTxt(e*100), e>0?"up":e<0?"down":"flat")
-      + dato("Por duration", signoTxt(dur(dy)*100)) + dato("Duration + convexidad", signoTxt(durc(dy)*100));
-    $("s-t2").innerHTML = `<thead><tr><th>TIR</th><th>Precio</th><th>Variación</th><th>Por duration</th></tr></thead><tbody>`
-      + [-200,-100,-50,50,100,200].map(d => { const x=exacto(d); return `<tr><td>${d>0?"+":""}${d} pb · ${pct(y*100+d/100)}</td><td>${mon} ${nf(P*(1+x))}</td><td class="${x>0?"up":"down"}">${signoTxt(x*100)}</td><td>${signoTxt(dur(d)*100)}</td></tr>`; }).join("") + "</tbody>";
-    // horizonte
-    const H = +$("s-h").value/12, ys = parseFloat($("s-ys").value);
-    const ySal = isNaN(ys) ? y : ys/100;
-    const cobra = F.filter(x=>x[0]<=H).reduce((s,x)=>s+x[1],0), quedan = F.some(x=>x[0]>H);
-    const PH = quedan ? vpSim(F, ySal, H) : 0, R = (PH + cobra)/P - 1, Ra = Math.pow(1+R, 1/H) - 1;
-    const be = quedan ? tirSim(F, P - cobra, H) : null;
-    $("s-o3").innerHTML = dato("Cobrás en el medio", mon+" "+nf(cobra))
-      + dato(quedan ? "Precio de venta" : "Vence antes", quedan ? mon+" "+nf(PH) : "—")
-      + dato("Retorno total", signoTxt(R*100), R>0?"up":R<0?"down":"flat") + dato("Anualizado", signoTxt(Ra*100), Ra>0?"up":Ra<0?"down":"flat")
-      + (be!=null ? dato("Empate si la TIR de salida es", pct(be*100)) + dato("Margen vs. TIR de compra", pbTxt((be-y)*1e4), be>y?"up":"down") : "");
-  }
-  function ponerPx(P, desde){
-    SIM.px = Math.max(0.01, P);
-    if(desde!=="px") pxIn.value = SIM.px.toFixed(2);
-    const y = tirSim(F, SIM.px); if(desde!=="tir") tirIn.value = y==null ? "" : (y*100).toFixed(2);
-    if(desde!=="rng") rpx.value = Math.max(-15, Math.min(15, (SIM.px/SIM.px0-1)*100)).toFixed(2);
-    if(desde!=="ys" && !$("s-ys").dataset.tocado) $("s-ys").value = y==null ? "" : (y*100).toFixed(2);
-    calcular();
-  }
-  pxIn.oninput = () => { const v=parseFloat(pxIn.value); if(v>0) ponerPx(v, "px"); };
-  tirIn.oninput = () => { const v=parseFloat(tirIn.value); if(!isNaN(v) && v>-90) ponerPx(vpSim(F, v/100), "tir"); };
-  rpx.oninput = () => ponerPx(SIM.px0*(1 + rpx.value/100), "rng");
-  $("s-reset").onclick = () => { delete $("s-ys").dataset.tocado; ponerPx(SIM.px0); };
-  $("s-dy").oninput = calcular; $("s-h").onchange = calcular;
-  $("s-ys").oninput = () => { $("s-ys").dataset.tocado = 1; calcular(); };
-  ponerPx(SIM.px0);
-}
-
-function ficha(tk){
-  const r = D && D.rows.find(x => x.tk===tk); if(!r) return;
-  const pagos = {}; (r.ren||[]).forEach(([f,v]) => (pagos[f] ||= [f,0,0])[1] += v); (r.amo||[]).forEach(([f,v]) => (pagos[f] ||= [f,0,0])[2] += v);
-  const flujo = Object.values(pagos).sort((a,b)=>a[0].localeCompare(b[0]));
-  const totR = flujo.reduce((s,x)=>s+x[1],0), totA = flujo.reduce((s,x)=>s+x[2],0);
-  const esp = [{...r, esp:"O"}].concat(D.espPor[tk]||[]).sort((a,b)=>"ODC".indexOf(a.esp)-"ODC".indexOf(b.esp));
-  const hi = D.histi && D.histi.v ? D.histi.v[tk] : null;
-  const dato = (n,v) => `<div><span>${n}</span><b>${v}</b></div>`;
-  const moneda = r.seg==="ars" ? "Pesos" : r.seg==="hd" ? "Dólares ("+(r.mp==="CCL"?"cable":"MEP")+")" : "Dollar linked (pesos al A3500)";
-  $("ficha").innerHTML = `
-    <button class="cerrar" aria-label="Cerrar" id="f-cerrar">✕</button>
-    <div class="f-tit"><span class="f-tk">${esc(r.tk)}</span><span>${esc(titulo(r.em))} · ${esc(r.de||"")}</span></div>
-    <div class="f-sub">${esc(r.sec||"")} · Ley ${r.ley==="NY"?"Nueva York":"argentina"} · ${moneda} · ISIN ${esc(r.isin||"—")}</div>
-    ${D.cal ? `<div class="f-cal">${r.cal ? `<span class="calif" style="--c:${CALCOL[r.calg]}">${esc(r.cal.nota)}</span> Calificación: ${[r.cal.fix?`FIX SCR <b>${esc(r.cal.fix.txt)}</b>${r.cal.fix.persp&&r.cal.fix.persp!=="N.C"?" ("+esc(r.cal.fix.persp.replace(/^Perspectiva /,"perspectiva ").toLowerCase())+")":""}`:"", r.cal.moodys?`Moody's Local <b>${esc(r.cal.moodys.txt)}</b>${r.cal.moodys.foto?" (listado al "+ddmm(r.cal.moodys.foto)+")":""}`:"", r.cal.aviso?`<b>${esc(r.cal.aviso.txt)}</b> según su aviso de colocación del ${ddmmaa(r.cal.aviso.fecha)}`:""].filter(Boolean).join(" · ")}` : "Sin calificación en FIX SCR, Moody's Local ni en sus avisos de colocación."}</div>` : ""}
-    <div class="f-kpis">
-      ${dato("Precio", precioTxt(r))}${dato("TIR", pct(r.ytm))}${dato("Duration", nf(r.dm))}${dato("Paridad", pct(r.par,1))}
-    </div>
-    <div class="f-grid">
-      ${dato("Emisión", ddmmaa(r.fe))}${dato("Vencimiento", ddmmaa(r.fv))}${dato("Días al vencimiento", nf(r.plz,0))}
-      ${dato("Estructura", esc(r.est||"—"))}${dato("Cupón", r.idx ? `${esc(r.idx)} + ${nf((r.mg||0)*100)}%` : pct((r.cup||0)*100,3))}${dato("Frecuencia", esc(r.fc||"—"))}
-      ${dato("Amortización", esc(r.fam||"—"))}${dato("Próximo cupón", ddmmaa(r.pc))}${dato("Interés corrido", nf(r.ai,4))}
-      ${dato("Valor técnico", nf(r.vt,4))}${dato("Current yield", pct(r.cy))}${dato("Convexidad", nf(r.cx))}
-      ${dato("Vida promedio", nf(r.wal)+" años")}${dato("Monto emitido", r.mto ? (r.me==="ARS"?"$ ":"US$ ")+millones(r.mto) : "—")}${dato("Valor residual", nf(r.vr,2)+"%")}
-    </div>
-    ${hi && hi.length>1 ? `<h3>TIR en las últimas ${hi.length} ruedas</h3><div class="f-spark">${spark(hi.map(x=>x))}<span>${pct(hi[0])} → <b>${pct(hi[hi.length-1])}</b></span></div>` : ""}
-    ${simHTML(r)}
-    ${(D.avPor[r.tk]||[]).length ? `<h3>Avisos de pago <small>publicados en BYMA</small></h3><div class="f-av">${D.avPor[r.tk].slice().sort((a,b)=>b.pub.localeCompare(a.pub)).map(a=>`<div><span>${a.fpago?"Paga el <b>"+ddmmaa(a.fpago)+"</b>":"Aviso"}${a.rect?" · rectificativo":""}<br><small>Publicado el ${ddmmaa(a.pub.slice(0,10))}</small></span>${a.pdf?`<a class="av" href="${esc(a.pdf)}" target="_blank" rel="noopener">Ver PDF</a>`:'<span class="av pend">PDF en camino</span>'}</div>`).join("")}</div>` : ""}
-    <h3>Especies</h3>
-    <div class="scroll"><table class="f-t"><thead><tr><th>Ticker</th><th>Moneda</th><th>Precio</th><th>TIR</th><th>Volumen</th></tr></thead><tbody>
-      ${esp.map(e=>`<tr><td><b>${esc(e.tk)}</b></td><td>${e.esp==="O"?"Pesos":e.esp==="D"?"Dólar MEP":"Dólar cable"}</td><td>${e.esp==="O"?"$ "+nf(e.pxa):"US$ "+nf(e.pxa)}</td><td>${pct(e.ytm)}</td><td>${e.vol?"$ "+millones(e.vol):"—"}</td></tr>`).join("")}
-    </tbody></table></div>
-    <h3>Flujo de fondos <small>por cada 100 de valor nominal</small></h3>
-    <div class="scroll f-flujo"><table class="f-t"><thead><tr><th>Fecha</th><th>Renta</th><th>Amortización</th><th>Total</th></tr></thead><tbody>
-      ${flujo.map(x=>`<tr><td>${ddmmaa(x[0])}</td><td>${nf(x[1],4)}</td><td>${x[2]?nf(x[2],2):"—"}</td><td><b>${nf(x[1]+x[2],4)}</b></td></tr>`).join("")}
-      <tr class="tot"><td>Total</td><td>${nf(totR,4)}</td><td>${nf(totA,2)}</td><td>${nf(totR+totA,4)}</td></tr>
-    </tbody></table></div>
-    <p class="nota">Datos del cierre del ${ddmmaa(D.fecha)} publicados por BYMA. ${r.idx?"El flujo de una ON a tasa variable está calculado con la tasa vigente; cambia con la "+esc(r.idx)+".":""}</p>`;
-  $("ficha-fondo").hidden = false; document.body.classList.add("con-ficha");
-  $("f-cerrar").onclick = cerrar;
-  simIniciar();
-  history.replaceState(null, "", "?on="+encodeURIComponent(tk));
-}
-function cerrar(){ $("ficha-fondo").hidden = true; document.body.classList.remove("con-ficha"); history.replaceState(null, "", location.pathname); }
-
-iniciar();
+const $=s=>document.querySelector(s);
+const mmss=s=>Math.floor(s/60)+":"+String(Math.round(s%60)).padStart(2,"0");
+$("#feed").textContent=location.origin+location.pathname.replace(/index\.html$/,"")+"feed.xml";
+fetch("episodios.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():[]).catch(()=>[]).then(E=>{
+  if(!E.length){ $("#ultimo").innerHTML='<div class="vacio">Todavía no hay episodios. El primero sale el próximo día hábil a las 19:30.</div>'; $("#lista").innerHTML=""; return; }
+  const u=E[0];
+  $("#ultimo").innerHTML=`<h2>Último episodio</h2><h3>${u.titulo}</h3><span class="meta">${mmss(u.duracion)} · ${u.fecha.split("-").reverse().join("/")}</span>
+    <audio controls preload="metadata" src="${u.archivo}"></audio>
+    <div class="acciones"><a class="bx" target="_blank" rel="noopener" href="https://x.com/intent/post?text=${encodeURIComponent(u.post || ("🎙️ Mercado Contado | "+u.titulo+"\n\n📊 Todos los datos: https://mercadocontado.com.ar\n▶️ Escuchalo en 3 minutos: https://mercadocontado.com.ar/Podcast/spotify/"))}">𝕏 Compartir en X</a>
+      <a class="bx spot" target="_blank" rel="noopener" href="https://open.spotify.com/show/0gIS6mEvSaiYb5swORp0cQ">▶ Escuchar en Spotify</a>
+      <a class="bx sec" target="_blank" rel="noopener" href="https://x.com/mercadocontado">Seguir a @mercadocontado</a></div>
+    <details><summary>Leer el guion</summary><div class="guion">${u.guion.replace(/</g,"&lt;")}</div></details>`;
+  $("#lista").innerHTML=E.slice(1).map(e=>`<div class="ep"><div><b>${e.titulo}</b><span class="meta">${mmss(e.duracion)}</span></div><audio controls preload="none" src="${e.archivo}"></audio></div>`).join("")||'<div class="vacio">Acá van a aparecer los episodios anteriores.</div>';
+});
 </script>
 <script src="/nav.js"></script>
 <style>.acab{position:sticky;top:var(--navh,45px);z-index:40;background:radial-gradient(ellipse at 50% 0%,rgba(116,172,223,.22),transparent 65%),var(--bg);box-shadow:0 1px 0 var(--line,rgba(128,128,128,.25))}
